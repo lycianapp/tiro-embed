@@ -1,0 +1,375 @@
+diff --git a/desktop/src/renderer/src/api.ts b/desktop/src/renderer/src/api.ts
+index 691e405..68fcbc1 100644
+--- a/desktop/src/renderer/src/api.ts
++++ b/desktop/src/renderer/src/api.ts
+@@ -1155,6 +1155,18 @@ export async function cancelDownload(
+   if (!res.ok) throw new Error(`İndirme iptal edilemedi: ${res.status}`);
+ }
+ 
++export interface LocalEmbedding {
++  filename: string;
++  path: string;
++  size_bytes: number;
++}
++
++export async function listLocalEmbeddings(backendUrl: string): Promise<LocalEmbedding[]> {
++  const res = await fetch(`${backendUrl}/api/models/local/embedding`);
++  if (!res.ok) throw new Error(`Embedding modelleri listelenemedi (${res.status}).`);
++  return res.json();
++}
++
+ /** Get active model paths. */
+ export async function getActiveModels(
+   backendUrl: string
+diff --git a/desktop/src/renderer/src/components/SettingsView.tsx b/desktop/src/renderer/src/components/SettingsView.tsx
+index 10b105a..f29a63c 100644
+--- a/desktop/src/renderer/src/components/SettingsView.tsx
++++ b/desktop/src/renderer/src/components/SettingsView.tsx
+@@ -1,5 +1,7 @@
+ import React, { useEffect, useState } from "react";
+-import { Sun, Moon, Settings, X, Palette, Bot, FileText } from "lucide-react";
++import { Sun, Moon, Settings, X, Palette, Bot, FileText, Layers } from "lucide-react";
++import { SHOW_DEV_EMBEDDINGS } from "../lib/modelSelection";
++import { EmbeddingModels } from "./modelWizard/EmbeddingModels";
+ import { ModelTierSettings } from "./modelWizard/ModelTierSettings";
+ import { LogsSettings } from "./LogsSettings";
+ import { PerformanceSettings } from "./PerformanceSettings";
+@@ -7,21 +9,27 @@ import { PerformanceSettings } from "./PerformanceSettings";
+ export type ThemeMode = "light" | "dark";
+ 
+ interface SettingsViewProps {
++  initialTab?: SettingsTab;
+   theme: ThemeMode;
+   onThemeChange: (theme: ThemeMode) => void;
+   backendUrl: string;
+   onClose: () => void;
+ }
+ 
+-type SettingsTab = "general" | "models" | "logs";
++type SettingsTab = "general" | "models" | "embedding" | "logs";
+ 
+ export function SettingsView({
++  initialTab = "general",
+   theme,
+   onThemeChange,
+   backendUrl,
+   onClose,
+ }: SettingsViewProps) {
+-  const [activeTab, setActiveTab] = useState<SettingsTab>("general");
++  const [activeTab, setActiveTab] = useState<SettingsTab>(
++    initialTab === "embedding" && !SHOW_DEV_EMBEDDINGS ? "general" : initialTab,
++  );
++
++  const embeddingOpen = SHOW_DEV_EMBEDDINGS && activeTab === "embedding";
+ 
+   useEffect(() => {
+     const handler = (event: KeyboardEvent) => {
+@@ -62,6 +70,17 @@ export function SettingsView({
+               <Bot size={16} />
+               <span>Yapay Zeka Modeli</span>
+             </button>
++            {SHOW_DEV_EMBEDDINGS && (
++              <button
++                className={`settings-modal-tab ${embeddingOpen ? "active" : ""}`}
++                onClick={() => setActiveTab("embedding")}
++                type="button"
++                aria-pressed={embeddingOpen}
++              >
++                <Layers size={16} />
++                <span>Embedding Modelleri</span>
++              </button>
++            )}
+             <button
+               className={`settings-modal-tab ${activeTab === "logs" ? "active" : ""}`}
+               onClick={() => setActiveTab("logs")}
+@@ -80,14 +99,18 @@ export function SettingsView({
+                 ? "Genel"
+                 : activeTab === "logs"
+                   ? "Loglar"
+-                  : "Yapay Zeka Modeli"}
++                  : embeddingOpen
++                    ? "Embedding Modelleri"
++                    : "Yapay Zeka Modeli"}
+             </h2>
+             <p>
+               {activeTab === "general"
+                 ? "Uygulamanın görünüm ve temel tercihlerini buradan yönetin."
+                 : activeTab === "logs"
+                   ? "Teknik kayıtları incele ve sorun bildirmek için bize ilet."
+-                  : "Bilgisayarına uygun bir seviye seç. Değişiklik anında geçerli olur."}
++                  : embeddingOpen
++                    ? "Belgelerde ve mevzuatta arama yapacak modeli seç. Sohbet modeli değişmez."
++                    : "Bilgisayarına uygun bir seviye seç. Değişiklik anında geçerli olur."}
+             </p>
+           </div>
+ 
+@@ -125,6 +148,8 @@ export function SettingsView({
+               </section>
+             ) : activeTab === "logs" ? (
+               <LogsSettings />
++            ) : embeddingOpen ? (
++              <EmbeddingModels backendUrl={backendUrl} />
+             ) : (
+               <>
+                 <section className="settings-page-section">
+diff --git a/desktop/src/renderer/src/components/modelWizard/EmbeddingModels.css b/desktop/src/renderer/src/components/modelWizard/EmbeddingModels.css
+new file mode 100644
+index 0000000..1a27c72
+--- /dev/null
++++ b/desktop/src/renderer/src/components/modelWizard/EmbeddingModels.css
+@@ -0,0 +1,35 @@
++.embedding-models {
++  display: grid;
++  gap: 14px;
++  font-size: 14px;
++  overflow-wrap: anywhere;
++}
++
++.embedding-models .mw-comparison-model[data-active="true"] {
++  border-color: var(--accent-border-strong);
++  background: var(--accent-fill-soft);
++}
++
++.embedding-models .mw-comparison-model > div {
++  min-width: 0;
++  gap: 6px;
++}
++
++.embedding-models .mw-comparison-model > div span {
++  color: var(--text-secondary);
++  line-height: 1.45;
++}
++
++.embedding-models .mw-comparison-model > :last-child {
++  flex-shrink: 0;
++}
++
++.embedding-models .settings-card-description {
++  margin: 8px 0 16px;
++}
++
++.embedding-actions {
++  display: flex;
++  justify-content: flex-end;
++  gap: 10px;
++}
+diff --git a/desktop/src/renderer/src/components/modelWizard/EmbeddingModels.tsx b/desktop/src/renderer/src/components/modelWizard/EmbeddingModels.tsx
+new file mode 100644
+index 0000000..c0b071c
+--- /dev/null
++++ b/desktop/src/renderer/src/components/modelWizard/EmbeddingModels.tsx
+@@ -0,0 +1,139 @@
++import React, { useEffect, useState } from "react";
++import { CircleCheck, RefreshCw } from "lucide-react";
++import { getActiveModels, listLocalEmbeddings, setActiveModel, type LocalEmbedding } from "../../api";
++
++import "./EmbeddingModels.css";
++
++declare const __TIRO_DEV_EMBEDDING__: LocalEmbedding | null;
++
++const labels: Record<string, [string, string]> = {
++  "bge-m3-Q8_0.gguf": ["BGE-M3", "Genel amaçlı, çok dilli arama. Tiro'nun varsayılan modeli."],
++  "tiro-embed-pilot-v1-Q8_0.gguf": [
++    "Tiro-Embed v1",
++    "Türkçe ceza kararlarında delil arama için uyarlanan deneysel model.",
++  ],
++};
++
++export function EmbeddingModels({ backendUrl }: { backendUrl: string }) {
++  const [files, setFiles] = useState<LocalEmbedding[]>([]);
++  const [active, setActive] = useState<string | null>(null);
++  const [pending, setPending] = useState<LocalEmbedding | null>(null);
++  const [revision, setRevision] = useState(0);
++  const [loading, setLoading] = useState(true);
++  const [saving, setSaving] = useState(false);
++  const [error, setError] = useState("");
++  const [notice, setNotice] = useState("");
++
++  useEffect(() => {
++    let stale = false;
++    setLoading(true);
++    setError("");
++    setPending(null);
++    Promise.all([listLocalEmbeddings(backendUrl), getActiveModels(backendUrl)])
++      .then(([models, selection]) => {
++        if (stale) return;
++        const pilot = __TIRO_DEV_EMBEDDING__;
++        if (pilot && !models.some((m) => m.path === pilot.path) &&
++            (selection.embedding_model_path === pilot.path || !models.some((m) => m.filename === pilot.filename))) {
++          models.push(pilot);
++        }
++        setFiles(models.sort((a, b) => a.filename.localeCompare(b.filename)));
++        setActive(selection.embedding_model_path);
++      })
++      .catch(() => {
++        if (stale) return;
++        setFiles([]);
++        setError("Yerel modeller okunamadı. Tiro sunucusunun çalıştığını kontrol edip listeyi yenile.");
++      })
++      .finally(() => { if (!stale) setLoading(false); });
++    return () => { stale = true; };
++  }, [backendUrl, revision]);
++
++  async function activate() {
++    if (!pending || saving || pending.path === active) return;
++    setSaving(true);
++    setError("");
++    setNotice("");
++    try {
++      await setActiveModel(backendUrl, "embedding", pending.path);
++      const selected = await getActiveModels(backendUrl);
++      setActive(selected.embedding_model_path);
++      if (selected.embedding_model_path !== pending.path) {
++        setError("Seçim kaydedilemedi. Listeyi yenile ve tekrar dene.");
++        return;
++      }
++      setNotice("Model değişti. Tiro belgeleri arka planda yeniden indeksleyecek.");
++    } catch {
++      setError("Değişiklik doğrulanamadı. Etkin modeli kontrol etmek için listeyi yenile.");
++    } finally {
++      setPending(null);
++      setSaving(false);
++    }
++  }
++
++  return (
++    <section className="settings-page-section embedding-models" aria-busy={loading || saving}>
++      <div className="mw-settings-heading">
++        <h3 className="settings-section-title">Bu bilgisayardaki modeller</h3>
++        <button type="button" className="settings-secondary-btn" disabled={loading || saving}
++          onClick={() => { setNotice(""); setRevision((n) => n + 1); }}>
++          <RefreshCw size={14} /> Yenile
++        </button>
++      </div>
++      {loading ? <p role="status">Modeller okunuyor…</p> : (
++        <>
++          {!error && !files.length && (
++            <p>Henüz model yok. GGUF dosyasını models/embedding klasörüne ekleyip listeyi yenile.</p>
++          )}
++          {!error && files.length > 0 && active && !files.some((m) => m.path === active) && (
++            <p role="status">Etkin model bu klasörde yok. Seçili dosya {active.split(/[\\/]/).pop()}</p>
++          )}
++          {files.map((model) => {
++            const [name, description] = labels[model.filename] ?? [model.filename, "Yerel GGUF modeli"];
++            const selected = active === model.path;
++            const confirming = pending?.path === model.path;
++            return (
++              <div className="mw-comparison-model" key={model.path} data-active={selected}>
++                <div>
++                  <strong title={model.path}>{name}</strong>
++                  <span>{description}</span>
++                  <span>{Math.round(model.size_bytes / 2 ** 20)} MiB{labels[model.filename] && " / Q8_0 / 1.024 boyut"}</span>
++                </div>
++                {selected ? (
++                  <span className="mw-tier-card-badge mw-tier-card-badge--active">
++                    <CircleCheck size={14} /> Etkin
++                  </span>
++                ) : (
++                  <button type="button" disabled={saving || confirming || !model.size_bytes}
++                    aria-label={`${name} modelini seç`} onClick={() => {
++                      setError("");
++                      setNotice("");
++                      setPending(model);
++                    }}>
++                    {saving && confirming ? "Değiştiriliyor…" : "Seç"}
++                  </button>
++                )}
++              </div>
++            );
++          })}
++        </>
++      )}
++      {pending && (
++        <div className="settings-card" role="group" aria-label="Model değişikliğini onayla">
++          <strong>{labels[pending.filename]?.[0] ?? pending.filename} etkinleştirilsin mi?</strong>
++          <p className="settings-card-description">
++            Tiro belgeleri ve mevzuatı yeniden indeksleyecek. Bu sırada arama sonuçları eksik olabilir.
++          </p>
++          <div className="embedding-actions">
++            <button className="settings-secondary-btn" type="button" disabled={saving}
++              onClick={() => setPending(null)}>Vazgeç</button>
++            <button className="settings-model-btn" type="button" disabled={saving}
++              onClick={activate}>Etkinleştir</button>
++          </div>
++        </div>
++      )}
++      {error && <p role="alert" className="mw-error">{error}</p>}
++      {notice && <p role="status">{notice}</p>}
++    </section>
++  );
++}
+diff --git a/desktop/src/renderer/src/components/modelWizard/ModelTierSettings.tsx b/desktop/src/renderer/src/components/modelWizard/ModelTierSettings.tsx
+index a4d761a..1fd34f9 100644
+--- a/desktop/src/renderer/src/components/modelWizard/ModelTierSettings.tsx
++++ b/desktop/src/renderer/src/components/modelWizard/ModelTierSettings.tsx
+@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
+ import { fetchHardwareInfo, type HardwareSpec } from "../../lib/hardware";
+ import {
+   modelSelection,
++  SHOW_DEV_EMBEDDINGS,
+   EMBEDDING_MODEL_ID,
+   EMBEDDING_SIZE_BYTES,
+   type TierId,
+@@ -235,7 +236,8 @@ export function ModelTierSettings({ backendUrl }: Props) {
+       try {
+         await setActiveModel(backendUrl, "llm", llmInfo.local_path);
+         const embInfo = available.find((m) => m.id === EMBEDDING_MODEL_ID);
+-        if (embInfo?.local_path) {
++        // Development lets the user choose a separate search model.
++        if (!SHOW_DEV_EMBEDDINGS && embInfo?.local_path) {
+           await setActiveModel(backendUrl, "embedding", embInfo.local_path);
+         }
+         await warmupActiveModel(backendUrl);
+diff --git a/desktop/src/renderer/src/lib/modelSelection.ts b/desktop/src/renderer/src/lib/modelSelection.ts
+index cace8eb..c6feccb 100644
+--- a/desktop/src/renderer/src/lib/modelSelection.ts
++++ b/desktop/src/renderer/src/lib/modelSelection.ts
+@@ -8,6 +8,9 @@
+  */
+ 
+ import type { HardwareSpec } from "./hardware";
++import { PROD_MODE } from "../build-info";
++
++export const SHOW_DEV_EMBEDDINGS = import.meta.env.DEV && !PROD_MODE;
+ 
+ export type TierId = "light" | "standard" | "tuned" | "bilge" | "powerful" | "maximum";
+ 
+diff --git a/desktop/vite.config.ts b/desktop/vite.config.ts
+index 9c372c6..b5a6e10 100644
+--- a/desktop/vite.config.ts
++++ b/desktop/vite.config.ts
+@@ -1,6 +1,7 @@
+ import { defineConfig } from "vite";
+ import react from "@vitejs/plugin-react";
+ import path from "path";
++import { statSync } from "node:fs";
+ 
+ // When VITE_BACKEND_URL is set we're running the renderer in a plain
+ // browser tab (e.g. pointing at the dockerized dev box). Expose the
+@@ -41,7 +42,19 @@ function buildProxy() {
+   };
+ }
+ 
+-export default defineConfig({
++// Only the local development server may advertise a workspace checkpoint.
++// A remote backend cannot read a model on the frontend developer's Mac.
++function localPilot() {
++  if (process.env.VITE_BACKEND_URL || process.env.TIRO_PROD === "1") return null;
++  const file = path.resolve(__dirname, "../../embedding/local/tiro-embed-pilot-v1-Q8_0.gguf");
++  const stat = statSync(file, { throwIfNoEntry: false });
++  return stat?.isFile() ? { path: file, filename: path.basename(file), size_bytes: stat.size } : null;
++}
++
++export default defineConfig(({ command, isPreview }) => ({
++  define: {
++    __TIRO_DEV_EMBEDDING__: JSON.stringify(command === "serve" && !isPreview ? localPilot() : null),
++  },
+   plugins: [react()],
+   root: path.resolve(__dirname, "src/renderer"),
+   base: "./",
+@@ -54,4 +67,4 @@ export default defineConfig({
+     strictPort: false,
+     proxy: buildProxy(),
+   },
+-});
++}));
