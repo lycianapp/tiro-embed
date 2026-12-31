@@ -10,7 +10,7 @@
 |---|---|---|---|
 | 0:00-0:15 | Mustafa | 1. Tiro | Maskotu tanıtın. Gerekirse ürün ekranını açın. |
 | 0:15-0:40 | Mustafa | 2. Mimari | Arama ve yanıt üretiminde kullanılan modelleri ayırın. |
-| 0:40-1:15 | Deniz | 3. Veri kümesi | Eğitim, doğrulama ve test ayrımını anlatın. |
+| 0:40-1:15 | Deniz | 3. Veri kümesi | 67 kararı, veri kaynağını ve genişletilen eğitim grubunu anlatın. |
 | 1:15-2:00 | Deniz | 4. JSONL | Bir satırı ve pasaj kimliklerini karşılaştırın. |
 | 2:00-2:25 | Deniz | 5. Eğitim | Son katmanda hangi ağırlıkların değiştiğini anlatın. |
 | 2:25-2:55 | Mustafa | 6. Kod | Kayıp fonksiyonunu ve güncelleme adımını gösterin. |
@@ -26,9 +26,9 @@
 
 ## 3 ve 4. Bir eğitim örneği nasıl oluşuyor?
 
-> 60 kararın 36'sını eğitime, 12'sini doğrulamaya, 12'sini teste ayırdık. Aynı kararın tüm pasajları aynı grupta kaldı. Eğitimdeki 135 satırda yalnızca 12 soru kalıbı var. Her satır ayrı bir soru ve karar eşleşmesi.
+> Yargıtay kararlarını Hugging Face'teki Türk İçtihat Korpusu'ndan aldık. 67 kararı eğitim, doğrulama ve test gruplarına ayırdık. 43 karar eğitimde, 12 karar doğrulamada ve 12 karar testte. Eğitim grubunda 672 pasaj ve 12 soru kalıbından oluşturduğumuz 160 soru var.
 
-`train-weak.jsonl` dosyasında her satır tek bir UTF-8 JSON nesnesi içerir. Slayttaki örnek kurgusaldır. Gerçek karar metinlerini sunum ekranında açmayın.
+`train-weak.jsonl` dosyasında her satır tek bir UTF-8 JSON nesnesi içerir. Slayttaki örnek kurgusaldır. **See a source record** düğmesi gerçek kararın kaynağını gösterir.
 
 | Alan | İçerik |
 |---|---|
@@ -36,9 +36,9 @@
 | `pos` | Soruyla ilgili bir veya daha fazla pasajın metni |
 | `neg` | Aynı karardan seçilen, başka bir delil türüne ait iki aday pasajın metni |
 
-> Kapı açık mıydı, kapalı mıydı? Tanıklar farklı şeyler söylüyor. İkisi de “Tanıklar ne anlattı?” sorusunun cevabı. Sanık ve polis de kapıdan bahsediyor. Bunları zor negatif adayı olarak seçtik. Bu ayrımı otomatik yaptığımız için insan denetimi gerekiyor.
+> Kapı açık mıydı, kapalı mıydı? Tanıklar farklı şeyler söylüyor. İkisi de soruyu yanıtlıyor. Sanık ve polis de kapıdan bahsediyor. Bunları zor negatif adayı olarak seçtik. Bu ayrımı otomatik yaptığımız için insan denetimi gerekiyor.
 
-**Show training IDs** ile kimlikleri gösterin. `cases.jsonl` kararları ve pasajları, `mined.json` soru başına pasaj kimliklerini tutar. Eğitici, kimlikleri `base.npz` içindeki özelliklerle eşleştirir. 135 satırın 67'sinde birden fazla pozitif var. Toplam 251 pozitif bağlantı ve 270 negatif aday elde ettik.
+**Show training IDs** ile kimlikleri gösterin. `cases.jsonl` kararları ve pasajları, `mined.json` soru başına pasaj kimliklerini tutar. Eğitici, kimlikleri `base.npz` içindeki özelliklerle eşleştirir.
 
 ## 5 ve 6. Eğitim kodunda ne değişiyor?
 

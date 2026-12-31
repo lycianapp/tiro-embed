@@ -262,18 +262,18 @@ body.hasNotes{padding:0}body.hasNotes main{width:100%}
 <button id="diagram" aria-label="Enlarge Tiro architecture diagram">{{diagram}}</button>
 </section>
 <section id="datasetSlide" data-title="Training data" hidden>
-<h2>How we split 60 court decisions</h2>
-<p class="datasetSource">The <a href="https://huggingface.co/datasets/lycianapp/turkish-court-decisions" target="_blank" rel="noopener noreferrer">Turkish Court Decisions dataset on Hugging Face</a> includes rulings from Yargıtay. We found 63 decisions that met our pilot rules and used 60. Each decision stayed in one group.</p>
-<table aria-label="Pilot dataset by split">
+<h2>How we split 67 court decisions</h2>
+<p class="datasetSource">We found the decisions in the <a href="https://huggingface.co/datasets/lycianapp/turkish-court-decisions" target="_blank" rel="noopener noreferrer">Turkish Court Decisions dataset on Hugging Face</a>. Each decision stayed in one group.</p>
+<table aria-label="Expanded dataset by split">
 <thead><tr><th>Group</th><th>Decisions</th><th>Passages</th><th>Questions</th><th>Question patterns</th></tr></thead>
 <tbody>
-<tr><td>Training</td><td>36</td><td>484</td><td><b>135</b></td><td><b>12</b></td></tr>
+<tr><td>Training</td><td>43</td><td>672</td><td><b>160</b></td><td><b>12</b></td></tr>
 <tr><td>Validation</td><td>12</td><td>151</td><td>45</td><td>9</td></tr>
 <tr><td>Test</td><td>12</td><td>166</td><td>41</td><td>11</td></tr>
 </tbody>
 </table>
-<p>We found 801 passages. Words like “Tanık” (witness) helped us label who was speaking.</p>
-<div class="between"><p class="note">We used 12 question patterns to make 135 training examples.</p>
+<p>We found 989 passages. Words like “Tanık” (witness) helped us label who was speaking.</p>
+<div class="between"><p class="note">We added seven cases to training. Validation and test stayed the same.</p>
 <button class="link" id="showRaw">See a source record</button></div>
 <template id="sourceRecord"><p>The first training row comes from this Yargıtay ruling in the dataset. These are selected fields from the Parquet record.</p>
 <pre>{
