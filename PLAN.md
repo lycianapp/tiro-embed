@@ -6,6 +6,8 @@
 
 The [five-minute Turkish talk](SUNUM.md) uses a real query vector from the [exploratory run](demo-observations.json). A [local pilot and comparison](README.md) are now complete. The original full-checkpoint study and deployment remain open.
 
+Use [finetune.ipynb](finetune.ipynb) to run the local pilot cell by cell or copy its terminal commands. It uses automatic source labels and trains a rank-16 update to the final projection. Section 3 describes the proposed study with reviewed labels and the full checkpoint.
+
 ## 1. What we can show today
 
 In Tiro's fictional [Doğu Ekspresi case](../app/docs/demo-cases/dogu-ekspresi-cinayeti/README.md), seven numbered Markdown sources produced 26 passages. Six selected questions were run through the installed `bge-m3-Q8_0.gguf` on CPU. The longest passage had 343 content tokens. The app's 504-token cap did not truncate these passages.

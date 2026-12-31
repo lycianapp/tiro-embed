@@ -7,7 +7,8 @@ from collections import Counter, defaultdict
 from hashlib import sha256
 from pathlib import Path
 
-ROOT = Path("local")
+from checkpoint import ROOT
+
 SOURCE = Path("../turkish-court-decisions/data")
 START = re.compile(
     r"(?:dosya|evrak) (?:içeriğinden|kapsamından|kapsamı incelendiğinde|münderecatından|muhteviyatından)[,;:.\s]",
@@ -129,7 +130,7 @@ def extract(text):
     return lines
 
 
-def scan():
+def scan(all_criminal_chambers=False):
     import pyarrow.compute as pc
     import pyarrow.parquet as pq
 
@@ -149,7 +150,8 @@ def scan():
             counts["criminal_court"] += pc.sum(crime).as_py() or 0
             counts["criminal_10k"] += pc.sum(pc.and_(crime, long)).as_py() or 0
             counts["board_10k"] += pc.sum(pc.and_(board, long)).as_py() or 0
-            mask = pc.and_(pc.and_(board, long), pc.less_equal(b["text_len"], 65000))
+            courts = crime if all_criminal_chambers else board
+            mask = pc.and_(pc.and_(courts, long), pc.less_equal(b["text_len"], 65000))
             if not pc.any(mask).as_py():
                 continue
             fields = ["id", "esas_no", "karar_no", "karar_tarihi", "text", "raw_sha256", "masked_count"]
@@ -196,7 +198,7 @@ def classify(line):
     return None
 
 
-def build(limit):
+def build(limit, max_passages=30, extend_training_from=None):
     seen, docket, fingerprints = set(), set(), set()
     groups = []
     candidates = [json.loads(l) for l in (ROOT / "candidates.jsonl").read_text().splitlines()]
@@ -219,7 +221,7 @@ def build(limit):
                 passages.append({"pid": pid, "text": t, "source_role": role, "line": ln})
                 if role and len(t) >= 100:
                     by_type[role].append(pid)
-        if not (8 <= len(passages) <= 30 and len(by_type) >= 3):
+        if not (8 <= len(passages) <= max_passages and len(by_type) >= 3):
             continue
         seen.add(c["raw_sha256"])
         docket.add(c["esas_no"])
@@ -230,8 +232,18 @@ def build(limit):
     split_counts = Counter()
     kinds = Counter()
     records = []
+    prior_splits = {}
+    if extend_training_from is not None:
+        with extend_training_from.open(encoding="utf-8") as source:
+            prior_splits = {r["id"]: r["split"] for r in map(json.loads, source)}
+        selected_ids = {meta["id"] for meta, _, _ in groups[:limit]}
+        if not prior_splits or not prior_splits.keys() <= selected_ids:
+            raise ValueError("An expanded dataset must include every original case.")
     for index, (meta, passages, by_type) in enumerate(groups[:limit]):
-        split = "test" if index % 10 in (0, 5) else "dev" if index % 10 in (3, 7) else "train"
+        if prior_splits:
+            split = prior_splits.get(meta["id"], "train")
+        else:
+            split = "test" if index % 10 in (0, 5) else "dev" if index % 10 in (3, 7) else "train"
         queries = []
         for role, pids in sorted(by_type.items()):
             queries.append(
@@ -258,9 +270,13 @@ def build(limit):
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--scan", action="store_true")
+    ap.add_argument("--all-criminal-chambers", action="store_true", help="Scan all Yargıtay courts labeled Ceza")
     ap.add_argument("--limit", type=int, default=60)
+    ap.add_argument("--max-passages", type=int, default=30, help="Maximum passages per decision (pilot: 30)")
+    ap.add_argument("--extend-training-from", type=Path, metavar="CASES_JSONL",
+                    help="Keep each original decision in its split and add new cases to training")
     args = ap.parse_args()
-    ROOT.mkdir(exist_ok=True)
-    if args.scan:
-        scan()
-    build(args.limit)
+    ROOT.mkdir(parents=True, exist_ok=True)
+    if args.scan or args.all_criminal_chambers:
+        scan(args.all_criminal_chambers)
+    build(args.limit, args.max_passages, args.extend_training_from)

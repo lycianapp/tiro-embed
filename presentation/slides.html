@@ -1,26 +1,27 @@
 <!doctype html>
-<html lang="en" data-live="false">
+<html lang="en">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; font-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Tiro-Embed | Evidence retrieval in Turkish criminal cases</title>
+<title>Tiro-Embed | Finding evidence in Turkish criminal cases</title>
 <link rel="icon" href="{{icon}}">
 <style>
 {{fonts}}
-:root{--paper:#f7f5f0;--ink:#1f1c19;--sub:#4f4942;--muted:#70685f;--line:#ddd7cb;--red:#a63a3f;--serif:"Source Serif 4",Georgia,serif;--sans:"Source Sans 3",system-ui,sans-serif}
+:root{--paper:#f7f5f0;--ink:#1f1c19;--sub:#4f4942;--muted:#70685f;--red:#a63a3f;--serif:"Source Serif 4",Georgia,serif;--sans:"Source Sans 3",system-ui,sans-serif}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);height:100vh;height:100dvh;display:grid;place-items:center}
 main{width:min(100vw,177.77778vh);width:min(100vw,177.77778dvh);height:100vh;height:100dvh;container-type:inline-size;display:flex;flex-direction:column}
 .frame{margin:0 4.35cqw;height:100%;display:grid;grid-template-rows:clamp(36px,4.15cqw,80px) minmax(0,1fr) clamp(34px,3.5cqw,66px);font-size:1.85cqw;line-height:1.34}
 header,footer,nav,.brand,.between,form{display:flex;align-items:center;justify-content:space-between;gap:1cqw}
-header{border-bottom:1px solid var(--line);font-size:1.19cqw;color:var(--sub);font-weight:500}
+header{font-size:1.19cqw;color:var(--sub);font-weight:500}
 .brand{font:600 1.81cqw var(--serif);letter-spacing:-.035em;gap:.46cqw;color:var(--ink)}
 .brand img{width:1.68cqw;height:1.68cqw}
 #sectionTitle b{color:var(--red);margin-right:.75em}
 section{display:flex;flex-direction:column;justify-content:center;min-width:0;position:relative}
-h1,h2,h3,p,blockquote{margin:0}
-h1,h2,h3,blockquote{font-family:var(--serif);font-weight:550;letter-spacing:-.035em;line-height:1.13;text-wrap:balance}
+h1,h2,h3,p{margin:0}
+h1,h2,h3{font-family:var(--serif);font-weight:550;letter-spacing:-.035em;line-height:1.13;text-wrap:balance}
 h1{font-size:8cqw;letter-spacing:-.047em;line-height:1.04}
 h2{font-size:4.36cqw}
 em{color:var(--red);font-weight:inherit;font-style:normal}
@@ -28,7 +29,7 @@ em{color:var(--red);font-weight:inherit;font-style:normal}
 .authors{margin-top:5.3cqw;font-size:1.85cqw;font-weight:550}
 small,.note{display:block;color:var(--muted);font-size:1.45cqw;line-height:1.35}
 .authors small{font-weight:400;margin-top:.4cqw}
-footer{border-top:1px solid var(--line);font-size:1.27cqw;color:var(--sub)}
+footer{font-size:1.27cqw;color:var(--sub)}
 nav{gap:.6cqw}
 button,input,select{font:inherit;color:inherit}
 button,select{cursor:pointer}
@@ -37,8 +38,8 @@ button:disabled{opacity:.4;cursor:default}
 button:not(:disabled):hover{border-color:var(--ink);background:#efebe3}
 button.primary{background:var(--ink);border-color:var(--ink);color:var(--paper)}
 button.primary:not(:disabled):hover{background:var(--sub)}
-button.link{color:var(--red);border:none;padding:0;border-radius:0;text-decoration:underline;text-underline-offset:.19em;text-decoration-thickness:1px;font-size:1.4cqw;line-height:1.45}
-button.link:hover{background:none;color:#852129}
+button.link{color:var(--red);border:none;padding:0;border-radius:0;text-decoration:none;font-size:1.4cqw;line-height:1.45}
+button.link:hover{background:none;color:#852129;text-decoration:underline}
 :focus-visible{outline:3px solid var(--red);outline-offset:3px}
 #counter{font-variant-numeric:tabular-nums;font-size:1.2cqw}
 #cover h1 span{color:var(--red)}
@@ -47,30 +48,20 @@ button.link:hover{background:none;color:#852129}
 #system h2{font-size:4.05cqw}
 #diagram{border:0;padding:0;width:100%;cursor:zoom-in;background:none}
 svg{width:100%;height:auto;display:block}
-#why h2{max-width:78cqw}
-.quotes{display:grid;grid-template-columns:1fr 1fr;gap:4.5cqw;margin:3.5cqw 0}
-.quotes article{border-top:2px solid var(--ink);padding-top:1.05cqw}
-.quotes article+article{border-color:var(--red)}
-.quotes p{font-size:1.6cqw;font-weight:550;color:var(--sub)}
-blockquote{font-size:2.56cqw;line-height:1.26;margin-top:1.4cqw;letter-spacing:-.02em;font-weight:450;max-width:37cqw}
-#why .lesson{font-size:1.86cqw;max-width:75cqw}
-#why .note{margin-top:1.1cqw}
 .method{margin:2.3cqw 0 1.7cqw}
-.method article{display:grid;grid-template-columns:15cqw 1fr;align-items:center;border-top:1px solid var(--line);min-height:7.55cqw}
-.method article:first-child{border-color:var(--ink)}
+.method article{display:grid;grid-template-columns:15cqw 1fr;align-items:center;min-height:7.55cqw}
 .method strong{font:530 4.35cqw/1 var(--serif);letter-spacing:-.05em;color:var(--red);font-variant-numeric:lining-nums}
 .method b{font-size:2.2cqw;font-weight:600}
 .method p{font-size:1.7cqw;color:var(--sub);margin-top:.1cqw}
 #demo h2{font-size:3.98cqw}
 #demo form{width:100%;margin:2.25cqw 0 .9cqw}
-#query,#custom{width:100%;min-width:0;background:transparent;border:0;border-bottom:1px solid var(--ink);font-size:1.98cqw;font-weight:550;line-height:1.4;padding:.4cqw 0;border-radius:0}
+#query,#custom{width:100%;min-width:0;background:#eeeae3;border:0;font-size:1.98cqw;font-weight:550;line-height:1.4;padding:.4cqw .65cqw;border-radius:.28em}
 #ask button{font-size:1.42cqw;white-space:nowrap}
 #demo .small{font-size:1.47cqw;color:var(--muted)}
 #demo .vector{display:flex;align-items:center;gap:1.4cqw;margin:1.75cqw 0 2.65cqw;font-size:1.55cqw}
 code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:1.37cqw;letter-spacing:-.03em}
 .results{display:grid;grid-template-columns:1fr 1fr;gap:3.6cqw;margin-bottom:2.05cqw}
-.result{border-top:2px solid var(--ink);padding-top:1.1cqw}
-.result+.result{border-color:var(--red)}
+.result{padding-top:1.1cqw}
 .result h3{font-size:2.1cqw;font-family:var(--sans);font-weight:600;letter-spacing:0}
 .result strong{font:530 3cqw var(--serif);letter-spacing:-.04em}
 .result p{font-size:1.57cqw;color:var(--sub);margin-top:.44cqw}
@@ -78,8 +69,8 @@ code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:1.37cqw;letter-
 .result .between{margin-bottom:.25cqw}
 #demo .note{font-size:1.38cqw}
 table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;margin:2.1cqw 0 1.75cqw}
-th,td{text-align:right;border-bottom:1px solid var(--line);padding:1.34cqw 0}
-th{font-size:1.5cqw;color:var(--sub);font-weight:550;border-bottom:1px solid var(--ink)}
+th,td{text-align:right;padding:1.34cqw 0}
+th{font-size:1.5cqw;color:var(--sub);font-weight:600}
 td{font-size:2.16cqw}
 th:first-child,td:first-child{text-align:left}
 td:first-child{font-size:1.86cqw}
@@ -88,14 +79,14 @@ td b{color:var(--red);font-weight:650}
 #conclusion .note{margin-top:.9cqw}
 dialog{border:1px solid #bfb7a8;background:var(--paper);color:var(--ink);padding:0;max-width:min(94vw,130vh);width:94vw;max-height:94dvh;overflow:auto}
 dialog::backdrop{background:rgba(31,28,25,.45)}
-dialog .bar{position:sticky;top:0;background:var(--paper);padding:.7em 1.3em;border-bottom:1px solid var(--line);z-index:1}
+dialog .bar{position:sticky;top:0;background:var(--paper);padding:.7em 1.3em;z-index:1}
 dialog h3{font-size:clamp(18px,2vw,32px);letter-spacing:-.01em}
 #detail{padding:1.2em 1.5em;font-size:clamp(16px,1.4vw,26px)}
 #detail.diagram{padding:.6vh}
 #detail.diagram svg{max-height:82dvh}
 #detail p{margin-bottom:1em;line-height:1.5;white-space:pre-wrap}
 #detail pre{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55;font-size:.83em}
-#detail details{border-bottom:1px solid var(--line);padding:.55em 0}
+#detail details{padding:.55em 0}
 #detail details p{padding:.7em 0;margin:0}
 summary{cursor:pointer;font-weight:550}
 summary.target{color:var(--red)}
@@ -110,14 +101,13 @@ section{padding:4cqw 0}
 h1{font-size:14cqw}h2,#system h2,#demo h2,#conclusion h2{font-size:7.4cqw}
 .lead{font-size:6.25cqw;max-width:none;margin-top:5cqw}.authors{font-size:4.45cqw;margin-top:11cqw}
 small,.note,#demo .note,#demo .small,button.link,.result .link{font-size:3.45cqw}
-#system,.quotes,.results{grid-template-columns:1fr}
+#system,.results{grid-template-columns:1fr}
 #system{display:flex;align-items:stretch}
-#system p,#why .lesson{max-width:none;font-size:4.3cqw}
+#system p{max-width:none;font-size:4.3cqw}
 #system p{margin:3cqw 0}
-#why h2,blockquote{max-width:none}
-.quotes,.results,.method{margin:5cqw 0}
-.quotes p,.method p,.result p,#ask button{font-size:3.9cqw}
-blockquote,.method b,.result h3{font-size:5cqw}
+.results,.method{margin:5cqw 0}
+.method p,.result p,#ask button{font-size:3.9cqw}
+.method b,.result h3{font-size:5cqw}
 .method article{grid-template-columns:22cqw 1fr;min-height:23cqw}
 .method strong{font-size:7.5cqw}
 #demo form{margin:4cqw 0 1.5cqw}
@@ -130,17 +120,18 @@ table{margin:5cqw 0}
 th,td,td:first-child{font-size:3.8cqw;padding:3cqw .6cqw}
 th{font-size:3.1cqw}
 }
-#cover{display:grid;grid-template-columns:33cqw minmax(0,1fr);align-items:center;gap:2.95cqw}
-#cover h1{font-size:6.05cqw}
-#cover .lead{font:400 2.09cqw/1.35 var(--serif);text-wrap:pretty;letter-spacing:-.02em;margin-top:1.8cqw}
-#cover .authors{font-size:1.53cqw;margin-top:3.35cqw;white-space:nowrap}
-#cover small{font-size:1.29cqw;white-space:normal}
-#product{padding:0;overflow:hidden;border-radius:0;background:none;cursor:zoom-in;border:1px solid var(--line)}
-#product img,.productZoom img{display:block;width:100%;height:auto;max-height:80dvh;object-fit:contain}
+#cover{display:grid;grid-template-columns:1fr 36cqw;align-items:center;gap:5.7cqw}
+#cover h1{font-size:8.2cqw}
+#cover .lead{font:400 2.47cqw/1.33 var(--serif);text-wrap:pretty;letter-spacing:-.02em;margin-top:1.8cqw}
+#cover .authors{font-size:1.7cqw;margin-top:3.6cqw;white-space:nowrap}
+#cover small{font-size:1.46cqw;white-space:normal}
+#mascot{display:block;width:100%;height:auto;border-radius:50%}
+#product{margin-top:1.15cqw}
+.productZoom img{display:block;width:100%;height:auto;max-height:80dvh;object-fit:contain}
 #detail.productZoom{padding:0}
 #datasetSlide h2,#training h2{font-size:4.07cqw}
 .datasetSource{font-size:1.79cqw;margin-top:1cqw;color:var(--sub)}
-.datasetSource a,#noteContent a{color:var(--red);text-underline-offset:.16em;text-decoration-thickness:1px}
+.datasetSource a,#noteContent a{color:var(--red);text-decoration:none}
 .dataRows{margin-top:1.65cqw;margin-bottom:1cqw}
 .dataRows article{min-height:8.15cqw}
 .method.technical article{min-height:8.85cqw;grid-template-columns:19cqw 1fr}
@@ -155,22 +146,22 @@ th{font-size:3.1cqw}
 #full svg{width:clamp(15px,1.54cqw,26px)}
 #full.expanded .lucide-maximize,#full:not(.expanded) .lucide-minimize{display:none}
 body{--panel:clamp(360px,32vw,560px)}
-#notes{position:fixed;top:0;right:0;width:var(--panel);height:100vh;height:100dvh;background:#fcfbf8;color:var(--ink);display:grid;grid-template-rows:auto minmax(0,1fr) auto;border-left:1px solid var(--line);z-index:10;transform:translateX(100%);visibility:hidden;transition:transform .19s ease,visibility .19s}
+#notes{position:fixed;top:0;right:0;width:var(--panel);height:100vh;height:100dvh;background:#fcfbf8;color:var(--ink);display:grid;grid-template-rows:auto minmax(0,1fr) auto;z-index:10;transform:translateX(100%);visibility:hidden;transition:transform .19s ease,visibility .19s}
 body.hasNotes #notes{visibility:visible;transform:none}
 body.hasNotes{padding-right:var(--panel)}
 body.hasNotes main{width:min(calc(100vw - var(--panel)),177.77778dvh)}
 .notesHeader,.notesFooter{display:flex;align-items:center;justify-content:space-between;padding:17px 22px;gap:10px;font-size:16px}
-.notesHeader{border-bottom:1px solid var(--line);font-weight:600}
+.notesHeader{font-weight:600}
 .notesHeader small{font-size:14px;font-weight:450;margin-top:3px}
-.notesFooter{padding-block:9px;border-top:1px solid var(--line);color:var(--muted);font-variant-numeric:tabular-nums}
+.notesFooter{padding-block:9px;color:var(--muted);font-variant-numeric:tabular-nums}
 #notes .icon{width:36px;height:36px}
 #notes .icon svg{width:21px}
 #noteContent{padding:22px 24px 30px;overflow:auto;overscroll-behavior:contain;font:400 clamp(16px,1.2vw,20px)/1.51 var(--sans);overflow-wrap:anywhere}
 #noteContent h3{font-size:1.54em;margin-bottom:.75em}
 #noteContent p{margin-bottom:.94em}
-#noteContent h4{padding-top:1em;border-top:1px solid var(--line);font-weight:650;margin:1.25em 0 .6em}
+#noteContent h4{padding-top:1em;font-weight:650;margin:1.25em 0 .6em}
 #noteContent pre{font: .87em/1.55 ui-monospace,Menlo,monospace;white-space:pre-wrap;color:var(--red);margin:0 0 1em}
-.cue{font-size:.94em;color:var(--red);border-left:2px solid var(--red);padding-left:12px;margin:1.1em 0}
+.cue{font-size:.94em;color:var(--red);margin:1.1em 0}
 #noteContent:focus{outline:none}
 @media(max-width:960px),(max-aspect-ratio:1/1){
   body.hasNotes{padding-right:0}
@@ -184,13 +175,57 @@ body.hasNotes main{width:min(calc(100vw - var(--panel)),177.77778dvh)}
   #cover .lead{font-size:4.7cqw;margin-top:3cqw}
   #cover .authors{font-size:4cqw;margin-top:4cqw}
   #cover small{font-size:3.55cqw}
-  #product{width:100%}
+  #mascot{width:min(61cqw,38dvh);order:-1}
+  #product{margin-top:3cqw}
   #training h2,#datasetSlide h2{font-size:7cqw}
   .datasetSource{font-size:4.35cqw;margin:3cqw 0}
   .method.technical article,.dataRows article{grid-template-columns:22cqw 1fr;min-height:24cqw;padding:2.2cqw 0}
   .technical strong{font-size:5.3cqw}
   .icon{height:38px;width:38px}
 }
+
+#format h2,#codeSlide h2,#chat h2{font-size:4.04cqw}
+#datasetSlide table{margin:1.5cqw 0}
+#datasetSlide td{font-size:1.93cqw;padding:.83cqw 0}
+#datasetSlide th{font-size:1.6cqw;padding:1cqw 0}
+#datasetSlide .note{margin-top:1cqw}
+#format .example{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:3.4cqw;margin:2.1cqw 0}
+.sample,.snippet{font:1.4cqw/1.56 ui-monospace,Menlo,monospace;letter-spacing:-.03em;margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.sample{padding:1.35cqw 0;align-self:center}
+.sample em,.snippet em{font-weight:650}
+#format dl{margin:0;align-self:center}
+#format dt{font-weight:600;font-size:1.85cqw}
+#format dd{margin:.15cqw 0 1.14cqw;font-size:1.57cqw;line-height:1.28;color:var(--sub)}
+#format dd:last-child{margin-bottom:0}
+.snippet{font-size:1.48cqw;line-height:1.58;margin:2.5cqw 0}
+#codeSlide .between,#format .between{align-items:baseline;gap:2cqw}
+#codeSlide button,#format button{flex-shrink:0}
+#chat .chat-columns{display:grid;grid-template-columns:minmax(0,1.62fr) minmax(0,1fr);gap:4.2cqw;margin-top:2cqw}
+#transcript,.evidence{height:23.5cqw;padding:1.2cqw .3cqw 0 0;overflow:auto;overscroll-behavior:contain}
+#transcript h3,.evidence h3{font:600 1.57cqw var(--sans);letter-spacing:0;margin-bottom:.5cqw}
+#transcript p{font-size:1.8cqw;line-height:1.35;margin-bottom:1.25cqw;overflow-wrap:anywhere;white-space:pre-wrap}
+#transcript .assistant{color:var(--red)}
+#chatSources{display:grid}
+#chatSources button{font-size:1.54cqw;display:flex;gap:.75em;align-items:baseline;justify-content:space-between;padding:.93cqw 0;text-align:left;border:none;border-radius:0}
+#chatSources small{color:var(--red);font-size:1.38cqw}
+#chatForm{font-size:1.6cqw;gap:1cqw;padding-top:1.35cqw}
+#question{font-size:1.77cqw;min-width:0;flex:1;background:#fcfbf8;border:1px solid #bbb2a5;border-radius:.3em;padding:.53em .73em}
+#samples{display:flex;gap:1.4cqw;align-items:center;margin-top:.9cqw}
+#chat .note{font-size:1.38cqw}
+@media(max-aspect-ratio:1/1){
+  #format h2,#codeSlide h2,#chat h2{font-size:7cqw}
+  #datasetSlide td,#datasetSlide th{font-size:3.52cqw;padding:2.1cqw .4cqw}
+  #format .example,#chat .chat-columns{grid-template-columns:1fr;gap:3.5cqw;margin:4cqw 0}
+  #format dt,#transcript p,#question{font-size:4.2cqw}
+  #format dd,#chat .note,#transcript h3,.evidence h3,#chatSources button,#chatSources small,#chatForm{font-size:3.8cqw}
+  .sample,.snippet{font-size:3.05cqw;padding-block:3cqw}
+  .snippet{line-height:1.52;white-space:pre;overflow-x:auto}
+  #format .between,#codeSlide .between,#samples{flex-wrap:wrap;gap:2cqw}
+  #transcript,.evidence{height:auto;max-height:52vh;padding-top:2cqw}
+  #chatSources button{padding:2cqw 0}
+  #chatForm{padding-top:2.2cqw}
+}
+
 @media(prefers-reduced-motion:reduce){#notes{transition:none}}
 @media print{
 @page{size:16in 9in;margin:0}
@@ -210,50 +245,101 @@ body.hasNotes{padding:0}body.hasNotes main{width:100%}
 <section id="cover" data-title="Akdeniz University · Deep Learning">
 <div class="intro">
 <h1>Tiro<span>-Embed</span></h1>
-<p class="lead">Tiro helps criminal lawyers search case files on their own computer and check answers against the original documents.</p>
-<p class="authors">Mustafa ARINMIS &nbsp; · &nbsp; Deniz BUYUKSAHIN<small>Evidence retrieval in Turkish criminal cases</small></p>
+<p class="lead">Can we help lawyers find the right passage in a case file?</p>
+<p class="authors">Mustafa ARINMIS &nbsp; · &nbsp; Deniz BUYUKSAHIN<small>Finding evidence in Turkish criminal cases</small></p>
+<button id="product" class="link">View the Tiro workspace</button>
 </div>
-<button id="product" aria-label="Enlarge the Tiro workspace" title="Enlarge screenshot"><img src="{{product}}" width="1600" height="1000" alt="Tiro showing a fictional case, the lawyer’s chat and the original crime scene report"></button>
+<img id="mascot" src="{{mascot}}" width="510" height="510" alt="Portrait of Tiro, the project mascot">
+<template id="workspace"><img src="{{product}}" width="1600" height="1000" alt="Tiro showing a fictional case, the lawyer’s chat and the original crime scene report"></template>
 </section>
-<section id="system" data-title="System architecture" hidden>
+<section id="system" data-title="How Tiro works" hidden>
 <div>
 <h2>How does Tiro find evidence?</h2>
-<p>Tiro searches case files on the lawyer’s computer.</p>
-<p><em>BGE-M3</em> turns each question and passage into a vector. Tiro retrieves the closest matches and cites their sources.</p>
+<p><em>BGE-M3</em> turns each question and passage into a list of numbers called a vector.</p>
+<p>Tiro finds the closest matches on the lawyer’s computer. A second model uses them to answer the question.</p>
 <button class="link" id="zoom">Enlarge diagram</button>
 </div>
 <button id="diagram" aria-label="Enlarge Tiro architecture diagram">{{diagram}}</button>
 </section>
-<section id="why" data-title="Why fine-tune?" hidden>
-<h2>When did Meryem Demirci say she turned off the light?</h2>
-<div class="quotes">
-<article><p>Rank 1 &nbsp; · &nbsp; Inspector’s report</p><blockquote>“I don’t know Meryem Demirci.”</blockquote></article>
-<article><p><em>Rank 2 &nbsp; · &nbsp; Meryem’s statement</em></p><blockquote>“I turned off the light at about <em>11:30 p.m.</em>”</blockquote></article>
-</div>
-<p class="lesson">BGE-M3 ranked the name match first. We wanted the passage that gives the time.</p>
-<p class="note">Translated from a fictional case. Splitting the statement left Meryem’s name in the previous passage.</p>
-</section>
 <section id="datasetSlide" data-title="Training data" hidden>
-<h2>From 11 million judgments to 60 cases</h2>
-<p class="datasetSource">We used the <a href="https://huggingface.co/datasets/lycianapp/turkish-court-decisions" target="_blank" rel="noopener noreferrer">Turkish Court Decisions dataset on Hugging Face</a>.</p>
-<div class="method dataRows">
-<article><strong>60</strong><div><b>Criminal judgments from Türkiye’s Court of Cassation</b><p>We split by case first. We used 36 for training, 12 for validation and 12 for testing.</p></div></article>
-<article><strong>801</strong><div><b>Passages from the evidence sections</b><p>We used paragraph openings to identify witness statements, reports and other sources.</p></div></article>
-<article><strong>135</strong><div><b>Training examples from 12 question templates</b><p>Each question had a relevant passage and two similar passages from a different source type.</p></div></article>
+<h2>How we split 60 court decisions</h2>
+<p class="datasetSource">The <a href="https://huggingface.co/datasets/lycianapp/turkish-court-decisions" target="_blank" rel="noopener noreferrer">Turkish Court Decisions dataset on Hugging Face</a> includes rulings from Yargıtay. We found 63 decisions that met our pilot rules and used 60. Each decision stayed in one group.</p>
+<table aria-label="Pilot dataset by split">
+<thead><tr><th>Group</th><th>Decisions</th><th>Passages</th><th>Questions</th><th>Question patterns</th></tr></thead>
+<tbody>
+<tr><td>Training</td><td>36</td><td>484</td><td><b>135</b></td><td><b>12</b></td></tr>
+<tr><td>Validation</td><td>12</td><td>151</td><td>45</td><td>9</td></tr>
+<tr><td>Test</td><td>12</td><td>166</td><td>41</td><td>11</td></tr>
+</tbody>
+</table>
+<p>We found 801 passages. Words like “Tanık” (witness) helped us label who was speaking.</p>
+<div class="between"><p class="note">We used 12 question patterns to make 135 training examples.</p>
+<button class="link" id="showRaw">See a source record</button></div>
+<template id="sourceRecord"><p>The first training row comes from this Yargıtay ruling in the dataset. These are selected fields from the Parquet record.</p>
+<pre>{
+  "id": "yargitay:553411800",
+  "source": "yargitay",
+  "court": "Ceza Genel Kurulu",
+  "year": 2019,
+  "text_len": 58805
+}</pre>
+<h4>Start of the witness passage in the original text</h4>
+<p lang="tr">Tanık ...’nın hükümden önce Mahkemeye sunduğu 22.04.2013 havale tarihli dilekçesinde;</p>
+<p>Our code took this passage from line 33 of the ruling and labeled it as a witness statement. We added the training question later.</p>
+<p>Dataset revision 7c126c4 · data/yargitay/train-00010-of-00017.parquet</p></template>
+</section>
+<section id="format" data-title="Data format" hidden>
+<h2>One training example</h2>
+<p class="datasetSource">Each line in <b>train-weak.jsonl</b> is one JSON object with a question and two lists of passages.</p>
+<div class="example">
+<pre class="sample" id="rowText" lang="tr">{
+  <em>"query"</em>: "Tanıklar ne anlattı?",
+  <em>"pos"</em>: [
+    "Tanık A kapının açık olduğunu söyledi.",
+    "Tanık B kapının kapalı olduğunu söyledi."
+  ],
+  <em>"neg"</em>: [
+    "Sanık kapıyı açtığını söyledi.",
+    "Polis kapının fotoğrafını çekti."
+  ]
+}</pre>
+<pre class="sample" id="rowIds" hidden>{
+  "case_id": "demo",
+  "qid": "demo/witness",
+  <em>"query"</em>: "Tanıklar ne anlattı?",
+  "role": "witness",
+  <em>"pos"</em>: ["demo/1.1", "demo/2.1"],
+  <em>"neg"</em>: ["demo/3.1", "demo/4.1"],
+  "status": "weak_unreviewed"
+}</pre>
+<dl>
+<dt>query · The question</dt><dd>What did the witnesses say?</dd>
+<dt>pos · Passages that answer it</dt><dd>The witnesses disagree about the door. Both statements still count.</dd>
+<dt>neg · Similar passages</dt><dd>The police and the defendant mention the door. Neither tells us what the witnesses said.</dd>
+</dl>
 </div>
-<p class="note">The labels came from rules and still need human review. We kept the fictional demo case separate.</p>
+<div class="between"><p class="note" id="formatNote">This example is fictional. In our data, 67 of 135 rows have more than one positive passage.</p>
+<button class="link" id="swapRow">Show training IDs</button></div>
 </section>
 <section id="training" data-title="Fine-tuning" hidden>
-<h2>Fine-tuning the last layer of BGE-M3</h2>
+<h2>How we fine-tuned BGE-M3</h2>
 <div class="method technical">
-<article><strong>Rank 16</strong><div><b>LoRA on the final feed-forward projection</b><p>We froze the base weights and trained 81,920 parameters in two small matrices.</p></div></article>
-<article><strong>270</strong><div><b>Hard negatives from the training cases</b><p>Contrastive loss pushed each query closer to its positive passage than to the competing passages.</p></div></article>
-<article><strong>8</strong><div><b>Epochs with AdamW on the M4 CPU</b><p>We selected epoch 8 by validation nDCG@10, merged the update and exported a Q8 GGUF.</p></div></article>
+<article><strong>Rank 16</strong><div><b>LoRA in the last layer</b><p>We kept the original weights fixed and trained 81,920 parameters in two small matrices.</p></div></article>
+<article><strong>270</strong><div><b>Hard negatives</b><p>For each question, we picked two similar passages from the same case with a different evidence label.</p></div></article>
+<article><strong>8</strong><div><b>Passes through the data</b><p>We used AdamW on an M4 CPU. Pass 8 scored best on the validation set. We saved it as a Q8 GGUF file.</p></div></article>
 </div>
-<p class="note">Learning rate 0.002 · Temperature 0.05 · Batch size up to 8 · 1,024-dimensional CLS vectors</p>
+<p class="note">Learning rate 0.002 · Temperature 0.05 · Up to 8 questions per batch · 1,024 numbers per vector</p>
 </section>
-<section id="demo" data-title="Retrieval demo" hidden>
-<div class="between"><h2>From question to evidence</h2><span class="small" id="mode">Recorded embeddings</span></div>
+<section id="codeSlide" data-title="Training code" hidden>
+<h2>One training step</h2>
+<p class="datasetSource">We pick one positive passage per question. In the second run, we add two hard negatives per question.</p>
+<pre class="snippet">{{updates}}</pre>
+<div class="between"><p class="note">The goal is to give the right passage the highest score. AdamW updates only <i>a</i> and <i>b</i>.</p>
+<button class="link" id="fullCode">Open train_models()</button></div>
+<template id="codeTemplate"><pre>{{trainingCode}}</pre></template>
+</section>
+<section id="demo" data-title="Search demo" hidden>
+<div class="between"><h2>Which model ranks the answer higher?</h2><span class="small" id="mode">Saved vectors</span></div>
 <form id="ask">
 <select aria-label="Example question" id="query"></select>
 <input type="text" id="custom" aria-label="Your question" autocomplete="off" maxlength="350" placeholder="Ask a question about the case in Turkish" hidden>
@@ -270,20 +356,42 @@ body.hasNotes{padding:0}body.hasNotes main{width:100%}
 <div class="between"><p class="note" id="target"></p><button class="link" id="source">Read the evidence</button></div>
 </div>
 </section>
+<section id="chat" data-title="Case chat" hidden>
+<div class="between"><h2>Ask about the Orient Express case</h2><button id="clearChat" class="link" hidden>Clear chat</button></div>
+<p class="datasetSource" id="chatMode"></p>
+<div class="chat-columns">
+<div id="transcript" role="log" aria-label="Case chat" aria-live="polite"></div>
+<div class="evidence">
+<h3>Sources</h3>
+<div id="chatSources"></div>
+<p class="note" id="sourceHint">Open a passage to check the answer in Turkish.</p>
+</div>
+</div>
+<form id="chatForm">
+<input id="question" lang="tr" aria-label="Ask about the fictional case" maxlength="350" autocomplete="off" placeholder="Dosya hakkında bir soru sorun…" required>
+<button class="primary" type="submit" id="sendQuestion">Ask</button>
+</form>
+<div id="samples"><span class="note">Try a question</span>
+<button class="link" data-id="f34">Meryem’s light</button>
+<button class="link" data-id="f05">Toxicology</button>
+<button class="link" data-id="f20">Indictment</button>
+</div>
+</section>
 <section id="conclusion" data-title="Results" hidden>
-<h2><em>Tiro-Embed</em> led on evidence type.<br>BGE-M3 led on case details.</h2>
+<h2>Fine-tuning helped with evidence types</h2>
 <table aria-label="Retrieval quality measured by nDCG@10">
 <thead><tr><th>Question set · nDCG@10</th><th>BGE-M3</th><th>Tiro-Embed v1</th><th>Change</th></tr></thead>
 <tbody>
-<tr><td>Evidence type · 41 questions, 11 templates</td></tr>
+<tr><td>Evidence type · 41 questions, 11 patterns</td></tr>
 <tr><td>Case details · 24 questions</td></tr>
 <tr><td>Fictional case · 24 questions</td></tr>
 </tbody>
 </table>
-<p>Tiro-Embed improved on evidence type in 9 of 12 test cases. The labels still need human review.</p>
-<p class="note">nDCG@10 rewards relevant passages near the top of the first 10 results. A score of 1 is ideal.</p>
+<p><em>Tiro-Embed</em> scored higher on evidence types in 9 of 12 cases. BGE-M3 did better on specific facts.</p>
+<p class="note">We used automatic labels. We still need people to check them.</p>
+<p class="note">nDCG@10 gives a higher score when the right passages appear near the top. The best score is 1.</p>
 </section>
-<footer><span aria-live="polite" id="counter">1 / 7</span>
+<footer><span aria-live="polite" id="counter">1 / 9</span>
 <nav aria-label="Presentation controls">
 <button class="icon" id="notesToggle" aria-label="Speaker notes" title="Speaker notes (N)" aria-controls="notes" aria-expanded="false">{{NotebookText}}</button>
 <button class="icon" id="prev" aria-label="Previous slide" title="Previous slide (←)" disabled>{{ChevronLeft}}</button>
@@ -315,7 +423,7 @@ function show(n){
   $('sectionTitle').textContent=slides[current].dataset.title;
   if(current) {
     const step=document.createElement('b');
-    step.textContent=['','01','02','03a','03b','04','05'][current];
+    step.textContent=String(current+1).padStart(2,'0');
     $('sectionTitle').prepend(step);
   }
   $('counter').textContent=(current+1)+' / '+slides.length;
@@ -345,7 +453,7 @@ $('notePrev').onclick=()=>show(current-1);
 $('noteNext').onclick=()=>show(current+1);
 $('product').onclick=()=>{
   const el=openDetail('Tiro · A fictional criminal case','productZoom');
-  el.append($('product').querySelector('img').cloneNode(true));
+  el.append($('workspace').content.cloneNode(true));
 };
 const fullscreen=()=>document.fullscreenElement || document.webkitFullscreenElement;
 $('full').onclick=async()=>{
@@ -390,11 +498,26 @@ $('diagram').onclick=$('zoom').onclick=()=>{
   }
   svg.removeAttribute('aria-labelledby');
   svg.querySelectorAll('title,desc').forEach(el=>el.remove());
-  openDetail('Tiro system architecture','diagram').append(svg);
+  openDetail('How Tiro works','diagram').append(svg);
+};
+$('fullCode').onclick=()=>{
+  openDetail('experiment.py / train_models()').append($('codeTemplate').content.cloneNode(true));
+};
+$('showRaw').onclick=()=>{
+  openDetail('Where the first training row came from').append($('sourceRecord').content.cloneNode(true));
+};
+$('swapRow').onclick=()=>{
+  const showIds=$('rowIds').hidden;
+  $('rowText').hidden=showIds;
+  $('rowIds').hidden=!showIds;
+  $('swapRow').textContent=showIds?'Show passage text':'Show training IDs';
+  $('formatNote').textContent=showIds
+    ? 'The training code uses IDs from mined.json to find each passage in base.npz.'
+    : 'This example is fictional. In our data, 67 of 135 rows have more than one positive passage.';
 };
 const scores={{scores}};
 const number=(n,d=4)=>n.toFixed(d);
-document.querySelectorAll('tbody tr').forEach((row,i)=>{
+document.querySelectorAll('#conclusion tbody tr').forEach((row,i)=>{
   const [base,pilot]=scores[i];
   for(const value of [base,pilot]){
     const cell=add(row,'td','');
@@ -403,7 +526,7 @@ document.querySelectorAll('tbody tr').forEach((row,i)=>{
   add(row,'td',(pilot>base?'+':'')+number(pilot-base));
 });
 const data=JSON.parse($('dataset').textContent);
-const live=document.documentElement.dataset.live==='true';
+const live=!!window.tiroDemo;
 function unpack(s){
   const bytes=Uint8Array.from(atob(s),ch=>ch.charCodeAt(0));
   return new Float32Array(bytes.buffer);
@@ -411,24 +534,24 @@ function unpack(s){
 const modelData=data.models.map(m=>({docs:unpack(m.passages),queries:unpack(m.queries)}));
 const names=['','Indictment','Crime scene report','Autopsy report','Mehmet’s statement','Meryem’s statement','Hülya’s statement','Inspector’s report'];
 const english={
-  f02:'How did investigators open the victim’s compartment door?',
-  f03:'When did the autopsy report place the time of death?',
+  f02:'How did they open the victim’s compartment door?',
+  f03:'What time of death did the autopsy report give?',
   f04:'What was the victim’s blood alcohol level?',
-  f05:'Which substance did the toxicology test detect?',
+  f05:'What did the toxicology test find?',
   f07:'What was the exact cause of death?',
-  f08:'What time did the wristwatch at the scene show?',
-  f10:'What letters were visible on the paper in the sink ashes?',
+  f08:'What time did the watch at the scene show?',
+  f10:'Which letters could you read on the burned paper in the sink?',
   f11:'Where was the murder weapon found and what kind of knife was it?',
   f14:'What name did Hülya Hatun use to enter Türkiye?',
   f16:'Did the victim offer the conductor a tip, and did he accept it?',
   f17:'Who took Mehmet Yıldız’s statement?',
-  f19:'Which prosecutor drafted the indictment?',
-  f20:'Which legal provisions did the indictment cite against the suspects?',
+  f19:'Which prosecutor wrote the indictment?',
+  f20:'Which laws did the prosecutor cite in the indictment?',
   f24:'Who was staying in compartment 3?',
-  f25:'Which numbered wound reached the heart?',
-  f28:'How tall and heavy was the victim?',
+  f25:'What was the number of the wound that reached the heart?',
+  f28:'What was the victim’s height and weight?',
   f32:'How long has the conductor worked for the railway?',
-  f33:'Where and when did Mehmet Yıldız board the train?',
+  f33:'When and where did Mehmet Yıldız get on the train?',
   f34:'When did Meryem Demirci say she turned off the light?',
   f35:'Which letter was on Hülya Hatun’s handkerchief?',
   f36:'How many days after Defne Akman disappeared was her body found?',
@@ -461,8 +584,8 @@ function render(question,vs,isLive){
   selected=question;
   const targets=question.positive_ids;
   $('demoOutput').hidden=false;
-  $('mode').textContent=isLive?'Live embeddings':'Recorded embeddings';
-  $('status').textContent='Turkish input · '+question.query;
+  $('mode').textContent=isLive?'Live vectors':'Saved vectors';
+  $('status').textContent='In Turkish · '+question.query;
   $('status').lang='tr';
   $('preview').textContent='[ '+Array.from(vs[1].slice(0,5),n=>n.toFixed(5)).join(', ')+', … ]';
   ranked=vs.map((v,m)=>data.passages.map((p,j)=>{
@@ -473,7 +596,7 @@ function render(question,vs,isLive){
   }).sort((a,b)=>b.score-a.score));
   document.querySelectorAll('.result').forEach((box,m)=>{
     const rows=ranked[m], rank=rows.findIndex(r=>r.match)+1;
-    box.querySelector('strong').textContent=rank?'Rank '+rank:'';
+    box.querySelector('strong').textContent=rank?'Answer rank '+rank:'';
     box.querySelector('p').textContent='Top result · '+label(rows[0].p);
     const btn=box.querySelector('button');
     btn.textContent='See full ranking';
@@ -490,7 +613,7 @@ function render(question,vs,isLive){
     };
   });
   $('source').hidden=targets.length===0;
-  $('target').textContent=targets.length?'Fictional case · 26 passages · Target '+targets.join(', '):'26 fictional passages · No relevance labels for this question.';
+  $('target').textContent=targets.length?'Fictional case · 26 passages · Answer in '+targets.join(', '):'26 fictional passages · No one has marked an answer for this question.';
 }
 $('showVector').onclick=()=>{
   const el=openDetail('Tiro-Embed v1 · 1,024 dimensions');
@@ -530,17 +653,127 @@ $('ask').onsubmit=async e=>{
   const controls=[...$('ask').elements];
   controls.forEach(c=>c.disabled=true);
   $('demoOutput').hidden=true;
-  $('status').textContent='Both models are encoding your question locally…';
+  $('status').textContent='Both models are turning your question into vectors…';
   try{
-    const response=await fetch('/encode',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({query}),signal:AbortSignal.timeout(20000)});
-    if(!response.ok) throw Error();
-    const vs=(await response.json()).map(unpack);
+    const vs=(await window.tiroDemo.encode(query)).map(unpack);
     if(vs.length!==2||vs.some(v=>v.length!==1024)) throw Error();
     render(data.queries.find(q=>q.query===query)||{query,positive_ids:[]},vs,true);
   }catch{
-    $('status').textContent='Live encoding failed. Try again or select a recorded example.';
+    $('status').textContent='Could not run both models. Try again or choose a saved example.';
   }finally{controls.forEach(c=>c.disabled=false);}
 };
+const recordings={{recordings}};
+// Search the embedded text directly when no native model is connected.
+const fold=text=>text.toLocaleLowerCase('tr').normalize('NFD')
+  .replace(/\p{M}/gu,'').replace(/ı/g,'i').replace(/[^a-z0-9]+/g,' ').trim();
+const stopWords=new Set('bu bir hangi ne nedir nerede nasil kim zaman kac kacta ve ile mi gore hakkinda olarak soyledi'.split(' '));
+const terms=text=>[...new Set(fold(text).split(' ').filter(w=>w && !stopWords.has(w)))];
+const sourceNames=['','İddianame','Olay yeri','Otopsi','Mehmet Yıldız','Meryem Demirci','Hülya Hatun','Müfettiş'];
+const fragments=data.passages.flatMap(p=>{
+  const title=sourceNames[Number(p.pid.slice(0,2))];
+  return clean(p).split(/\n\s*\n|\n(?=[-|])/).map(s=>s.replace(/\s+/g,' ').trim())
+    .filter(s=>s.length>12 && !s.startsWith('S:') && s!==s.toLocaleUpperCase('tr'))
+    .map(text=>({text,pid:p.pid,words:terms(text),title:terms(title)}));
+});
+function excerptSearch(query){
+  const keys=terms(query);
+  const matches=(words,key)=>words.some(w=>w===key ||
+    (Math.min(w.length,key.length)>=4 && w.slice(0,4)===key.slice(0,4)));
+  const weights=keys.map(k=>Math.log((1+fragments.length)/(1+fragments.filter(f=>matches(f.words,k)).length)));
+  const rows=fragments.map(f=>{
+    let score=0,hits=0;
+    keys.forEach((key,i)=>{
+      if(matches(f.words,key)){
+        score+=weights[i]*(f.words.includes(key)?1.25:1);
+        hits++;
+      }
+      if(matches(f.title,key)) score+=weights[i]*0.55;
+    });
+    return {...f,score:hits?score/(1+f.words.length/120):0};
+  }).filter(r=>r.score>0).sort((a,b)=>b.score-a.score);
+  if(!rows.length) return {sources:[],answer:'Bu soruyla eşleşen bir pasaj bulamadım.'};
+  const best=rows[0];
+  return {sources:[...new Set(rows.map(r=>r.pid))].slice(0,4),
+    answer:'“'+best.text+'” ['+best.pid+']'};
+}
+
+const transcript=$('transcript');
+const sampleButtons=[...document.querySelectorAll('#samples button')];
+const chatControls=[...$('chatForm').elements,...sampleButtons,$('clearChat')];
+const sampleText=id=>data.queries.find(q=>q.qid===id).query;
+
+function showSources(ids){
+  $('chatSources').replaceChildren();
+  for(const pid of ids){
+    const passage=data.passages.find(p=>p.pid===pid);
+    const link=add($('chatSources'),'button',names[Number(pid.slice(0,2))]);
+    add(link,'small',pid);
+    link.onclick=()=>showPassage(openDetail(label(passage)),passage);
+  }
+  $('sourceHint').hidden=ids.length>0;
+}
+function resetChat(){
+  transcript.replaceChildren();
+  $('chatSources').replaceChildren();
+  $('sourceHint').hidden=false;
+  $('clearChat').hidden=true;
+  $('question').value=sampleText('f34');
+  add(transcript,'h3','Orient Express');
+  add(transcript,'p',live
+    ? 'Ask in Turkish. Tiro searches 26 passages and uses the top four to answer.'
+    : 'Ask in Turkish to search 26 passages. The three examples use recorded answers.');
+}
+async function sendChat(id){
+  const query=id ? sampleText(id) : $('question').value.trim();
+  if(!query || $('sendQuestion').disabled) return;
+  if($('clearChat').hidden) transcript.replaceChildren();
+  $('clearChat').hidden=false;
+  chatControls.forEach(c=>c.disabled=true);
+  $('question').value='';
+  $('chatSources').replaceChildren();
+  $('sourceHint').hidden=false;
+  add(transcript,'h3','You');
+  add(transcript,'p',query).lang='tr';
+  const heading=add(transcript,'h3','Tiro');
+  heading.className='assistant';
+  const reply=add(transcript,'p','Searching the fictional case…');
+  transcript.scrollTop=transcript.scrollHeight;
+  try{
+    let answer;
+    if(live){
+      answer=await window.tiroDemo.chat(query,ids=>{
+        showSources(ids);
+        reply.textContent='Reading four passages. You can open them now.';
+      });
+    } else {
+      const match=data.queries.find(q=>fold(q.query)===fold(query));
+      const saved=recordings[match?.qid];
+      const result=saved || excerptSearch(query);
+      heading.textContent=saved?'Tiro (recorded answer)':'Matching text (keyword search)';
+      showSources(result.sources);
+      answer=result.answer;
+    }
+    if(answer){
+      reply.lang='tr';
+      reply.textContent=answer;
+    } else reply.textContent='The model could not answer. Check the sources.';
+  } catch{
+    reply.textContent='Could not run the model. Check the GGUF files and try again.';
+    $('question').value=query;
+  } finally{
+    chatControls.forEach(c=>c.disabled=false);
+    transcript.scrollTop=transcript.scrollHeight;
+  }
+}
+$('chatMode').textContent=live?'Live on this computer · Tiro-Embed v1 · Local GGUF models':'Offline search and recorded answers';
+$('clearChat').onclick=resetChat;
+$('chatForm').onsubmit=event=>{event.preventDefault();sendChat();};
+for(const btn of sampleButtons){
+  btn.title=sampleText(btn.dataset.id);
+  btn.onclick=()=>sendChat(btn.dataset.id);
+}
+resetChat();
+
 loadExample();
 show(0);
 </script>

@@ -114,10 +114,10 @@ index 10b105a..f29a63c 100644
                  <section className="settings-page-section">
 diff --git a/desktop/src/renderer/src/components/modelWizard/EmbeddingModels.css b/desktop/src/renderer/src/components/modelWizard/EmbeddingModels.css
 new file mode 100644
-index 0000000..1a27c72
+index 0000000..cebc912
 --- /dev/null
 +++ b/desktop/src/renderer/src/components/modelWizard/EmbeddingModels.css
-@@ -0,0 +1,35 @@
+@@ -0,0 +1,59 @@
 +.embedding-models {
 +  display: grid;
 +  gap: 14px;
@@ -125,18 +125,45 @@ index 0000000..1a27c72
 +  overflow-wrap: anywhere;
 +}
 +
-+.embedding-models .mw-comparison-model[data-active="true"] {
++.embedding-hint {
++  margin: 0;
++  color: var(--text-secondary);
++  font-size: 13px;
++  line-height: 1.45;
++}
++
++.embedding-models .mw-comparison-model {
++  width: 100%;
++  font: inherit;
++  color: var(--text-primary);
++  text-align: left;
++  cursor: pointer;
++}
++
++.embedding-models .mw-comparison-model:disabled {
++  cursor: default;
++}
++
++.embedding-models .mw-comparison-model:enabled:hover,
++.embedding-models .mw-comparison-model[aria-pressed="true"] {
 +  border-color: var(--accent-border-strong);
 +  background: var(--accent-fill-soft);
 +}
 +
-+.embedding-models .mw-comparison-model > div {
++.embedding-models .mw-comparison-model:focus-visible {
++  outline: 2px solid var(--accent-primary);
++  outline-offset: 2px;
++}
++
++.embedding-details {
++  display: grid;
 +  min-width: 0;
 +  gap: 6px;
 +}
 +
-+.embedding-models .mw-comparison-model > div span {
++.embedding-details > span {
 +  color: var(--text-secondary);
++  font-size: 12px;
 +  line-height: 1.45;
 +}
 +
@@ -144,23 +171,20 @@ index 0000000..1a27c72
 +  flex-shrink: 0;
 +}
 +
-+.embedding-models .settings-card-description {
-+  margin: 8px 0 16px;
-+}
-+
-+.embedding-actions {
-+  display: flex;
-+  justify-content: flex-end;
-+  gap: 10px;
++.embedding-action {
++  padding: 7px 12px;
++  border: 1px solid var(--border-default);
++  border-radius: 8px;
++  background: var(--surface-card);
 +}
 diff --git a/desktop/src/renderer/src/components/modelWizard/EmbeddingModels.tsx b/desktop/src/renderer/src/components/modelWizard/EmbeddingModels.tsx
 new file mode 100644
-index 0000000..c0b071c
+index 0000000..39f4cfd
 --- /dev/null
 +++ b/desktop/src/renderer/src/components/modelWizard/EmbeddingModels.tsx
-@@ -0,0 +1,139 @@
+@@ -0,0 +1,121 @@
 +import React, { useEffect, useState } from "react";
-+import { CircleCheck, RefreshCw } from "lucide-react";
++import { CircleCheck } from "lucide-react";
 +import { getActiveModels, listLocalEmbeddings, setActiveModel, type LocalEmbedding } from "../../api";
 +
 +import "./EmbeddingModels.css";
@@ -178,10 +202,8 @@ index 0000000..c0b071c
 +export function EmbeddingModels({ backendUrl }: { backendUrl: string }) {
 +  const [files, setFiles] = useState<LocalEmbedding[]>([]);
 +  const [active, setActive] = useState<string | null>(null);
-+  const [pending, setPending] = useState<LocalEmbedding | null>(null);
-+  const [revision, setRevision] = useState(0);
 +  const [loading, setLoading] = useState(true);
-+  const [saving, setSaving] = useState(false);
++  const [savingPath, setSavingPath] = useState<string | null>(null);
 +  const [error, setError] = useState("");
 +  const [notice, setNotice] = useState("");
 +
@@ -189,7 +211,7 @@ index 0000000..c0b071c
 +    let stale = false;
 +    setLoading(true);
 +    setError("");
-+    setPending(null);
++    setNotice("");
 +    Promise.all([listLocalEmbeddings(backendUrl), getActiveModels(backendUrl)])
 +      .then(([models, selection]) => {
 +        if (stale) return;
@@ -204,47 +226,45 @@ index 0000000..c0b071c
 +      .catch(() => {
 +        if (stale) return;
 +        setFiles([]);
-+        setError("Yerel modeller okunamadı. Tiro sunucusunun çalıştığını kontrol edip listeyi yenile.");
++        setError("Yerel modeller okunamadı. Tiro sunucusunu kontrol edip bu sekmeyi yeniden aç.");
 +      })
 +      .finally(() => { if (!stale) setLoading(false); });
 +    return () => { stale = true; };
-+  }, [backendUrl, revision]);
++  }, [backendUrl]);
 +
-+  async function activate() {
-+    if (!pending || saving || pending.path === active) return;
-+    setSaving(true);
++  async function activate(model: LocalEmbedding) {
++    if (savingPath || model.path === active || !model.size_bytes) return;
++    setSavingPath(model.path);
 +    setError("");
 +    setNotice("");
 +    try {
-+      await setActiveModel(backendUrl, "embedding", pending.path);
++      await setActiveModel(backendUrl, "embedding", model.path);
 +      const selected = await getActiveModels(backendUrl);
 +      setActive(selected.embedding_model_path);
-+      if (selected.embedding_model_path !== pending.path) {
-+        setError("Seçim kaydedilemedi. Listeyi yenile ve tekrar dene.");
++      if (selected.embedding_model_path !== model.path) {
++        setError("Seçim kaydedilemedi. Tekrar dene.");
 +        return;
 +      }
-+      setNotice("Model değişti. Tiro belgeleri arka planda yeniden indeksleyecek.");
++      setNotice("Model değişti. Tiro belgeleri ve mevzuatı arka planda yeniden indeksliyor.");
 +    } catch {
-+      setError("Değişiklik doğrulanamadı. Etkin modeli kontrol etmek için listeyi yenile.");
++      setError("Değişiklik doğrulanamadı. Etkin modeli kontrol etmek için bu sekmeyi yeniden aç.");
 +    } finally {
-+      setPending(null);
-+      setSaving(false);
++      setSavingPath(null);
 +    }
 +  }
 +
 +  return (
-+    <section className="settings-page-section embedding-models" aria-busy={loading || saving}>
-+      <div className="mw-settings-heading">
-+        <h3 className="settings-section-title">Bu bilgisayardaki modeller</h3>
-+        <button type="button" className="settings-secondary-btn" disabled={loading || saving}
-+          onClick={() => { setNotice(""); setRevision((n) => n + 1); }}>
-+          <RefreshCw size={14} /> Yenile
-+        </button>
-+      </div>
++    <section className="settings-page-section embedding-models" aria-busy={loading || !!savingPath}>
++      <h3 className="settings-section-title">Bu bilgisayardaki modeller</h3>
 +      {loading ? <p role="status">Modeller okunuyor…</p> : (
 +        <>
 +          {!error && !files.length && (
-+            <p>Henüz model yok. GGUF dosyasını models/embedding klasörüne ekleyip listeyi yenile.</p>
++            <p>Henüz model yok. GGUF dosyasını models/embedding klasörüne ekleyip bu sekmeyi yeniden aç.</p>
++          )}
++          {files.length > 0 && (
++            <p className="embedding-hint" role="status">
++              {notice || "Modeli seçtiğinde Tiro belgeleri ve mevzuatı yeniden indeksler. Bu sırada arama sonuçları eksik olabilir."}
++            </p>
 +          )}
 +          {!error && files.length > 0 && active && !files.some((m) => m.path === active) && (
 +            <p role="status">Etkin model bu klasörde yok. Seçili dosya {active.split(/[\\/]/).pop()}</p>
@@ -252,49 +272,35 @@ index 0000000..c0b071c
 +          {files.map((model) => {
 +            const [name, description] = labels[model.filename] ?? [model.filename, "Yerel GGUF modeli"];
 +            const selected = active === model.path;
-+            const confirming = pending?.path === model.path;
 +            return (
-+              <div className="mw-comparison-model" key={model.path} data-active={selected}>
-+                <div>
++              <button
++                type="button"
++                className="mw-comparison-model"
++                key={model.path}
++                aria-pressed={selected}
++                disabled={selected || !!savingPath || !model.size_bytes}
++                onClick={() => activate(model)}
++              >
++                <span className="embedding-details">
 +                  <strong title={model.path}>{name}</strong>
 +                  <span>{description}</span>
 +                  <span>{Math.round(model.size_bytes / 2 ** 20)} MiB{labels[model.filename] && " / Q8_0 / 1.024 boyut"}</span>
-+                </div>
++                </span>
 +                {selected ? (
 +                  <span className="mw-tier-card-badge mw-tier-card-badge--active">
 +                    <CircleCheck size={14} /> Etkin
 +                  </span>
 +                ) : (
-+                  <button type="button" disabled={saving || confirming || !model.size_bytes}
-+                    aria-label={`${name} modelini seç`} onClick={() => {
-+                      setError("");
-+                      setNotice("");
-+                      setPending(model);
-+                    }}>
-+                    {saving && confirming ? "Değiştiriliyor…" : "Seç"}
-+                  </button>
++                  <span className="embedding-action">
++                    {savingPath === model.path ? "Değiştiriliyor…" : "Seç"}
++                  </span>
 +                )}
-+              </div>
++              </button>
 +            );
 +          })}
 +        </>
 +      )}
-+      {pending && (
-+        <div className="settings-card" role="group" aria-label="Model değişikliğini onayla">
-+          <strong>{labels[pending.filename]?.[0] ?? pending.filename} etkinleştirilsin mi?</strong>
-+          <p className="settings-card-description">
-+            Tiro belgeleri ve mevzuatı yeniden indeksleyecek. Bu sırada arama sonuçları eksik olabilir.
-+          </p>
-+          <div className="embedding-actions">
-+            <button className="settings-secondary-btn" type="button" disabled={saving}
-+              onClick={() => setPending(null)}>Vazgeç</button>
-+            <button className="settings-model-btn" type="button" disabled={saving}
-+              onClick={activate}>Etkinleştir</button>
-+          </div>
-+        </div>
-+      )}
 +      {error && <p role="alert" className="mw-error">{error}</p>}
-+      {notice && <p role="status">{notice}</p>}
 +    </section>
 +  );
 +}

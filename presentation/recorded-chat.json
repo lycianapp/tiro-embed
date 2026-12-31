@@ -1,0 +1,14 @@
+{
+  "f34": {
+    "sources": ["07.3", "05.2", "05.1", "05.3"],
+    "answer": "Meryem Demirci, ışığı saat 23:30 civarında söndürdüğünü söylemiştir [05.2]."
+  },
+  "f20": {
+    "sources": ["01.4", "07.3", "04.4", "02.2"],
+    "answer": "Şüphelilerin eylemleri 5237 sayılı Türk Ceza Kanunu'nun 81/1 (kasten öldürme) ve 37/1 (müşterek faillik) maddeleri kapsamında değerlendirilmesi talep edilmiş, tasarlama unsuru bulunduğu kanaatiyle 82/1-a maddesi yedek olarak ileri sürülmüştür [01.4]."
+  },
+  "f05": {
+    "sources": ["02.2", "01.4", "03.3", "02.1"],
+    "answer": "Diazepam metaboliti tespit edilmiştir. [03.3]"
+  }
+}

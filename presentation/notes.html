@@ -1,76 +1,46 @@
-<template id="notes-cover" data-time="0:00 to 0:30" data-speaker="Mustafa">
-<h3>Introducing Tiro</h3>
-<p>Tiro helps criminal lawyers work through a case on their own computer. Here you can see the documents on the left, the lawyer’s question in the middle, and the original report on the right.</p>
-<p>Before Tiro can answer, it has to find the right passage. We asked whether fine-tuning its current embedding model, BGE-M3, would improve that first step for Turkish criminal cases.</p>
-<div class="cue">Click the screenshot to show the case workspace. Press Escape to return.</div>
-<h4>About the example</h4>
-<p>The screenshot comes from Tiro’s landing page. It shows the fictional Orient Express case. The pilot training data came from separate court judgments.</p>
+<template id="notes-cover" data-time="0:00 to 0:15" data-speaker="Mustafa">
+<h3>Meet Tiro</h3>
+<p>Tiro helps lawyers search case files. We tested whether fine-tuning helps Tiro put the right passage first.</p>
+<div class="cue">Show the Tiro workspace.</div>
 </template>
-<template id="notes-system" data-time="0:30 to 1:05" data-speaker="Mustafa">
-<h3>Where retrieval happens</h3>
-<p>Follow the red box. Tiro extracts text from the case files and splits it into passages. BGE-M3 represents each passage as a list of 1,024 numbers. Tiro stores these vectors alongside their source references in Chroma.</p>
-<p>When a lawyer asks a question, the same model encodes it. Tiro searches for similar passages and passes the results to a local language model. We measured where the relevant passage appeared in the ranking, before any answer was written.</p>
-<div class="cue">Enlarge the architecture diagram and point to the embedding model and the vector index.</div>
-<h4>How we isolated the model</h4>
-<p>The app can combine keyword search, vector search and reranking. Our comparison used exact cosine similarity within each case. Each encoder saw the same passage boundaries and had its own passage vectors.</p>
-<p>We used the final CLS representation, then normalized it to unit length. The dot product of two unit vectors gives their cosine similarity.</p>
+<template id="notes-system" data-time="0:15 to 0:40" data-speaker="Mustafa">
+<h3>How search works</h3>
+<p>BGE-M3 turns each passage and question into a list of numbers. Tiro finds the closest matches. A second model uses them to write the answer.</p>
+<div class="cue">Point to BGE-M3 in the diagram.</div>
 </template>
-<template id="notes-why" data-time="1:05 to 1:35" data-speaker="Deniz">
-<h3>Why the name match wins</h3>
-<p>Imagine asking when Meryem switched off the light. The first result mentions her full name, but it gives us no time. The second result gives the time, about eleven thirty at night. When the system split her statement into passages, her name stayed in the previous one.</p>
-<p>This example helped us design the training task. We wanted the model to distinguish passages that look similar but answer different questions. Both models saw the same passages.</p>
-<h4>Original Turkish evidence</h4>
-<p lang="tr">“Meryem Demirci’yi tanımıyorum.”<br>“Saat 23:30 civarında ışığı söndürdüm.”</p>
-<p>With the original BGE-M3, adding the speaker’s name to each statement moved the relevant passage from second to first. That separate test illustrates how splitting a document can affect retrieval.</p>
+<template id="notes-datasetSlide" data-time="0:40 to 1:15" data-speaker="Deniz">
+<h3>How we split the data</h3>
+<p>We used Yargıtay rulings from a Hugging Face dataset. We looked for decisions with several kinds of evidence, removed duplicates and checked for likely identifiers. Of the 63 that qualified, we used 60.</p>
+<div class="cue">Click “See a source record”. Show where the witness passage begins. The question on the next slide is one we added.</div>
 </template>
-<template id="notes-datasetSlide" data-time="1:35 to 2:10" data-speaker="Deniz">
-<h3>Where the examples came from</h3>
-<p>We found the Turkish Court Decisions dataset on Hugging Face. It contains more than eleven million judgments. We chose sixty criminal rulings that describe the evidence in enough detail for a search experiment.</p>
-<p>We split those rulings by case, then extracted eight hundred and one passages. A phrase like “the witness stated” helped us label the source. We used twelve question templates to create a hundred and thirty-five training examples. These automatic labels can miss relevant evidence.</p>
-<h4>Source and screening</h4>
-<p>We used revision 7c126c4 of <a href="https://huggingface.co/datasets/lycianapp/turkish-court-decisions" target="_blank" rel="noopener noreferrer">lycianapp/turkish-court-decisions</a>. The local snapshot contains 11,045,085 court decisions. Of these, 4,486,745 carry a Yargıtay court label containing “Ceza”. We trained on passages drawn from 36 decisions.</p>
-<p>We focused on the General Assembly of Criminal Chambers and decisions with 10,000 to 65,000 characters. We extracted evidence sections, screened for likely identifiers and duplicate text, and prioritized cases with testimony.</p>
-<h4>How we built the labels</h4>
-<p>For a question about witness testimony, we treated paragraphs that started with a witness attribution as relevant. A passage from the same judgment with a different source label could become a negative example. A different source could still answer the question, so these labels need review.</p>
-<p>The splits contained 484 training, 151 validation and 166 test passages. Each split used different question wording. The training, validation and test sets had 135, 45 and 41 question records respectively. The 41 test records used 11 distinct templates.</p>
+<template id="notes-format" data-time="1:15 to 2:00" data-speaker="Deniz">
+<h3>The first row of train-weak.jsonl</h3>
+<p><b>query</b> is the question. <span lang="tr">“Olayı gören ya da duyan tanıklar ifadelerinde ne anlatmış?”</span> means “What did the witnesses say they saw or heard?”</p>
+<p><b>pos</b> contains one witness passage. <b>neg</b> contains two expert passages from the same case. We want the model to rank the witness passage first.</p>
+<p>“Weak” means rules picked these labels. A person still needs to check which passages answer the question.</p>
+<div class="cue">The door example on screen is fictional. Point to the same three fields.</div>
 </template>
-<template id="notes-training" data-time="2:10 to 3:15" data-speaker="Deniz">
-<h3>What we actually trained</h3>
-<p>For each training question, we chose a relevant passage. We then used the original BGE-M3 to find two close matches from the same judgment with a different evidence type. We call those hard negatives. They can look convincing even when they do not answer the question.</p>
-<p>On the M4, we froze BGE-M3 and trained two small matrices in the final feed-forward layer. Together they have eighty-one thousand nine hundred and twenty parameters. The loss rewards the model for scoring the relevant passage above the competing passages.</p>
-<p>We ran two experiments, one with ordinary in-batch negatives and one with the extra hard negatives. The second run scored best on validation at epoch eight. We merged that update and tested the exported Q8 model.</p>
-<h4>Adapter and training objective</h4>
-<p>We cached the last layer’s CLS activations on the CPU. We updated only the down projection in block 23. The base weight W is frozen. The adapter adds a rank-16 correction.</p>
-<pre>W′ = W + BA
-A ∈ ℝ¹⁶ˣ⁴⁰⁹⁶
-B ∈ ℝ¹⁰²⁴ˣ¹⁶
-16 × (4,096 + 1,024) = 81,920</pre>
-<p>Each batch contained up to eight queries with different source roles. We sampled one positive per query. Each query competed against the other positives in its batch and its own two hard negatives.</p>
-<pre>score(q,p) = cos(q,p) / 0.05
-loss = −log softmax(scores)[positive]</pre>
-<p>AdamW used a learning rate of 0.002, weight decay of 0.01 and gradient clipping at 1.0. Each run took 168 updates over eight epochs. The hard-negative run’s mean training loss fell from 1.192 to 0.188.</p>
-<h4>Validation and export</h4>
-<p>Validation nDCG@10 reached 0.7991 with in-batch negatives and 0.8349 with added hard negatives. After merging the update, we requantized the changed matrix. The minimum cosine similarity between adapted and exported test vectors was 0.999996.</p>
+<template id="notes-training" data-time="2:00 to 2:25" data-speaker="Deniz">
+<h3>What we trained</h3>
+<p>We kept BGE-M3 fixed and trained two small matrices. We also tried adding two similar passages from the same case to each question. That version scored best after eight passes through the data.</p>
 </template>
-<template id="notes-demo" data-time="3:15 to 4:20" data-speaker="Mustafa">
-<h3>Show the vector and the sources</h3>
-<p>We are searching twenty-six passages in a fictional case. The English question is a translation. The line underneath is the actual Turkish input. It asks which legal provisions the prosecutor cited in the indictment.</p>
-<div class="cue">Open “View all 1,024 values” and then close it. In live mode, choose “Embed” first.</div>
-<p>These are the numbers Tiro-Embed produced. Each model compares its own question vector with its own passage vectors. We sort the passages by cosine similarity.</p>
-<p>BGE-M3 puts the inspector’s report first. The relevant passage in the indictment ranks fourth. Tiro-Embed puts that passage first. Open the evidence and you can see the provisions in the original text.</p>
-<div class="cue">Choose the toxicology question, second in the list. Open the evidence again.</div>
-<p>Here the direction reverses. The autopsy report mentions a diazepam metabolite. The relevant passage drops from second to third. That is why we also evaluated the models across several cases.</p>
-<h4>What runs in the browser</h4>
-<p>In offline mode, both local models have already encoded all 24 questions and the 26 passages. The browser calculates the rankings from those vectors. In live mode, the Mac encodes each submitted query again.</p>
-<p>Compare the rank of the relevant passage across models. Each model has its own similarity scale. A new question without a relevance label has a ranking but no measured correct rank.</p>
+<template id="notes-codeSlide" data-time="2:25 to 2:55" data-speaker="Mustafa">
+<h3>One training step</h3>
+<p>The model scores each passage. If the right passage scores too low, the loss goes up.</p>
+<div class="cue">Point to loss.backward() for the gradients and opt.step() for the update.</div>
 </template>
-<template id="notes-conclusion" data-time="4:20 to 5:00" data-speaker="Deniz">
-<h3>What the pilot tells us</h3>
-<p>Our main metric rewards placing relevant passages near the top of the first ten results. On questions asking for a type of evidence, Tiro-Embed improved from about 0.77 to 0.82 and helped in nine of twelve test cases.</p>
-<p>On factual questions, the original model scored higher. We used only eleven distinct test templates for our main result, and the labels still need review. We would keep BGE-M3 as the default while we collect case-specific questions and have reviewers check which passages answer them.</p>
-<h4>How strong is the evidence?</h4>
-<p>Each judgment has equal weight. The main difference was +0.0535, with a paired 95% case-bootstrap interval from +0.0031 to +0.0994. This interval does not account for errors in the automatic labels or repeated templates. The two additional question sets were exploratory.</p>
-<p>Before export, the in-batch model scored 0.8020 and the hard-negative model scored 0.8193. The interval for that difference ranged from −0.0205 to +0.0543. We cannot yet isolate a reliable benefit from adding hard negatives.</p>
-<h4>On-device cost</h4>
-<p>On an Apple M4 MacBook Air with 24 GB of memory, median CPU query encoding time was 18 ms for BGE-M3 and 22 ms for Tiro-Embed. The 95th percentiles were 35 and 63 ms. Each measurement used one warm run over 48 questions and excluded indexing and answer generation.</p>
+<template id="notes-demo" data-time="2:55 to 3:30" data-speaker="Mustafa">
+<h3>Compare the rankings</h3>
+<p>For the indictment question, the right passage moves from fourth to first. For the drug test, it drops from second to third.</p>
+<div class="cue">Click “Embed” in live mode. Open “Read the evidence”, then try the second question.</div>
+</template>
+<template id="notes-chat" data-time="3:30 to 4:25" data-speaker="Mustafa">
+<h3>Check the answer</h3>
+<p>When did Meryem turn off the light? Her statement says about 11:30 p.m.</p>
+<div class="cue">Click “Ask”. Open passage 05.2 and find 23:30. The browser replays this answer. Sunum.command runs the model live.</div>
+</template>
+<template id="notes-conclusion" data-time="4:25 to 5:00" data-speaker="Deniz">
+<h3>What we learned</h3>
+<p>Tiro-Embed did better in 9 of 12 cases when we asked for a type of evidence. BGE-M3 did better on specific facts.</p>
+<div class="cue">Keep BGE-M3 as the default for now. Ask people to check the labels.</div>
 </template>

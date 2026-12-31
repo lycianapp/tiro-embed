@@ -14,7 +14,7 @@ BASE = Path(
         str(Path.home() / "Library/Application Support/Tiro/models/embedding/bge-m3-Q8_0.gguf"),
     )
 )
-ROOT = Path("local")
+ROOT = Path(os.getenv("TIRO_EMBED_DIR", "local"))
 EXPECTED = "950f4a8e5e19477a6d3c26d2f162233c20002c601f75e4b002e3239997821167"
 TARGET = "blk.23.ffn_down.weight"
 NORM = "blk.23.layer_output_norm."

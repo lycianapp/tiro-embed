@@ -1,5 +1,5 @@
 #!/bin/zsh
 set -eu
 cd "$(dirname "$0")"
-# Opens only the local development settings. Activation always needs confirmation.
+# Open the local development settings. Selecting a model activates it immediately.
 open "$PWD/output/Tiro-Dev.html"

@@ -1,16 +1,22 @@
-"""Build one offline HTML file, or serve it with optional live encoding on loopback."""
+"""Build the standalone HTML deck or run local models for its optional desktop window."""
 import argparse
 import base64
+import html
+import inspect
 import json
 import os
 import re
 import sys
-import webbrowser
-from http.server import BaseHTTPRequestHandler, HTTPServer
+import textwrap
 from pathlib import Path
 
 os.chdir(Path(__file__).resolve().parent)
+# The two encoders still run on CPU. Allow Metal for the local chat model.
+if __name__ == "__main__" and "native" in sys.argv:
+    os.environ.setdefault("GGML_METAL_DEVICES", "1")
 from demo import BASE, EXPECTED, OUT, ROOT, Encoder, demo_case, documents, fingerprint
+from case_chat import CaseChat
+from experiment import train_models
 import numpy as np
 
 ASSETS = Path("../app/landing-page")
@@ -81,7 +87,14 @@ def build():
               "license": Path("presentation/fonts.txt").read_text()}
     values.update(json.loads(Path("presentation/icons.json").read_text()))
     values["product"] = uri(ASSETS / "assets/urun/01-genel.webp", "image/webp")
+    values["mascot"] = uri(ASSETS / "assets/tiro.jpg", "image/jpeg")
+    values["recordings"] = Path("presentation/recorded-chat.json").read_text()
     values["notes"] = Path("presentation/notes.html").read_text()
+    training = inspect.getsource(train_models)
+    start = training.index("                v = forward(")
+    stop = training.index("                losses.append(", start)
+    values["updates"] = escape_code(textwrap.dedent(training[start:stop]).strip())
+    values["trainingCode"] = escape_code(training)
     html = TEMPLATE.read_text().replace("</body>", '<script type="text/plain" id="iconLicense">' +
                        Path("presentation/icons-license.txt").read_text() + '</script>\n</body>')
     for k, v in values.items():
@@ -92,63 +105,50 @@ def build():
     print(DECK, DECK.stat().st_size, "bytes")
 
 
-def serve():
-    html = DECK.read_text().replace('data-live="false"', 'data-live="true"').encode()
-    expected = [m["sha"] for m in json.loads(re.search(
-        r'<script id="dataset" type="application/json">(.*?)</script>', html.decode(), re.S)[1])["models"]]
+def escape_code(text):
+    return re.sub(r"\b(if|def|for|in|return|import|as|with|else)\b", r"<em>\1</em>", html.escape(text))
+
+
+def native():
+    """Process one local question per line over the desktop launcher's private pipes."""
+    dataset = json.loads(DECK.read_text().split('<script id="dataset" type="application/json">', 1)[1]
+                         .split("</script>", 1)[0])
     encoders = []
-
-    class Handler(BaseHTTPRequestHandler):
-        def respond(self, body, mime="application/json", status=200):
-            self.send_response(status)
-            self.send_header("Content-Type", mime + "; charset=utf-8")
-            self.send_header("Cache-Control", "no-store")
-            self.send_header("Content-Length", str(len(body)))
-            self.end_headers()
-            self.wfile.write(body)
-
-        def do_GET(self):
-            if self.headers.get("Host") == host and self.path == "/":
-                return self.respond(html, "text/html")
-            self.send_error(404)
-
-        def do_POST(self):
-            if (self.path != "/encode" or self.headers.get("Host") != host
-                    or self.headers.get("Origin") != "http://" + host
-                    or self.headers.get_content_type() != "application/json"):
-                return self.send_error(403)
-            try:
-                n = int(self.headers.get("Content-Length", "0"))
-                if not 0 < n <= 3000:
-                    raise ValueError
-                text = json.loads(self.rfile.read(n))["query"].strip()
-                if not 1 <= len(text) <= 350:
-                    raise ValueError
-                result = [pack(e.encode(text)["vec"]) for e in encoders]
-            except (ValueError, TypeError, AttributeError, KeyError):
-                return self.send_error(400)
-            self.respond(json.dumps(result).encode())
-
+    chat = None
     try:
-        for (path, sha), check in zip(models(), expected, strict=True):
-            if sha != check or fingerprint(path) != sha:
+        for (path, sha), model in zip(models(), dataset["models"], strict=True):
+            if sha != model["sha"] or fingerprint(path) != sha:
                 sys.exit("Rebuild the slides for the current checkpoints.")
             encoders.append(Encoder(path))
-        with HTTPServer(("127.0.0.1", 0), Handler) as server:
-            host = f"127.0.0.1:{server.server_port}"
-            print(f"http://{host}/   Press Ctrl+C to stop.", flush=True)
-            webbrowser.open(f"http://{host}/")
-            server.serve_forever()
-    except KeyboardInterrupt:
-        pass
+        chat = CaseChat(dataset, encoders[1])
+        for line in sys.stdin:
+            request = json.loads(line)
+            key = request["id"]
+            try:
+                question = request["query"].strip()
+                if not 1 <= len(question) <= 350:
+                    raise ValueError("Invalid question length")
+                if request["action"] == "chat":
+                    passages = chat.retrieve(question)
+                    print(json.dumps({"id": key, "sources": [p["pid"] for p in passages]}), flush=True)
+                    result = chat.answer(question, passages)
+                elif request["action"] == "encode":
+                    result = [pack(e.encode(question)["vec"]) for e in encoders]
+                else:
+                    raise ValueError("Invalid action")
+                print(json.dumps({"id": key, "result": result}), flush=True)
+            except (RuntimeError, OSError, ValueError) as error:
+                print(json.dumps({"id": key, "error": str(error)}), flush=True)
     finally:
+        if chat is not None:
+            chat.close()
         for enc in encoders:
             enc.close()
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("action", choices=["collect", "build", "serve"])
+    parser.add_argument("action", choices=["collect", "build", "native"])
     args = parser.parse_args()
     if args.action == "collect":
         collect()
@@ -157,4 +157,4 @@ if __name__ == "__main__":
             collect()
         build()
     else:
-        serve()
+        native()
